@@ -289,6 +289,9 @@ body {
   --mist: 176 172 190;
   --white: 255 255 255;
   --black: 0 0 0;
+  --ember: 255 77 46;
+  --flare: 255 179 71;
+  --sakura: 160 107 255;
   color: rgb(var(--cream));
 }
 
@@ -332,6 +335,14 @@ body {
 
 :root[data-theme="light"] .text-gradient {
   background: linear-gradient(100deg, #1a1420 5%, #b34a18 48%, #db371c 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Gradient headings that sit on artwork keep the dark-mode treatment in both themes */
+:root[data-theme="light"] .on-dark .text-gradient {
+  background: linear-gradient(100deg, #fff7ec 10%, #ffb347 45%, #ff4d2e 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
