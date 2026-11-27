@@ -5,7 +5,7 @@ import { Countdown } from "@/components/countdown";
 import { TicketDesk } from "@/components/ticket-desk";
 import { Reveal, SectionHead, StatTile } from "@/components/ui";
 import { site, ticketDesk } from "@/lib/site";
-import { formatDate, formatTime, useVault } from "@/lib/store";
+import { formatDate, formatTime, formatWeekday, useVault } from "@/lib/store";
 
 export default function EventsPage() {
   const { state, rsvpCount } = useVault();
@@ -59,7 +59,7 @@ export default function EventsPage() {
                 </div>
                 <div className="absolute inset-x-0 bottom-0 p-5">
                   <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-flare">
-                    {formatDate(event.date, { weekday: "long" })} · {formatTime(event.date)}
+                    {formatWeekday(event.date, "long")} {formatDate(event.date)} · {formatTime(event.date)}
                   </p>
                   <h2 className="mt-1.5 text-2xl font-extrabold leading-tight md:text-3xl">
                     {event.title}

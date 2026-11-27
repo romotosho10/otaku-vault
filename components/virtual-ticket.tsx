@@ -1,7 +1,7 @@
 "use client";
 
 import type { EventItem, Ticket } from "@/lib/types";
-import { formatDate, formatTime } from "@/lib/store";
+import { formatDate, formatTime, formatWeekday } from "@/lib/store";
 import { VaultMark } from "./logo";
 
 /** Deterministic block pattern so every ticket code draws its own mark. */
@@ -47,8 +47,8 @@ export function VirtualTicket({ ticket, event }: { ticket: Ticket; event?: Event
       <div className="grid gap-5 p-5 sm:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <p className="font-mono text-[8px] uppercase tracking-[0.22em] text-flare">
-            {event ? formatDate(event.date, { weekday: "short" }) : "Screening"}
-            {event ? ` · ${formatTime(event.date)}` : ""}
+            {event ? formatWeekday(event.date) : "Screening"}
+            {event ? ` ${formatDate(event.date)} · ${formatTime(event.date)}` : ""}
           </p>
           <h4 className="mt-1.5 text-lg font-extrabold leading-tight">
             {event?.title ?? "Otaku Vault screening"}

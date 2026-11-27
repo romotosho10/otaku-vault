@@ -94,6 +94,13 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(0);
   const started = useRef(false);
+  const latest = useRef(value);
+
+  /* Live counters: if the value changes after the first run, follow it. */
+  useEffect(() => {
+    latest.current = value;
+    if (started.current) setDisplay(value);
+  }, [value]);
 
   useEffect(() => {
     const node = ref.current;
@@ -105,7 +112,8 @@ export function CountUp({
       const tick = (now: number) => {
         const progress = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - progress, 3);
-        setDisplay(Math.round(value * eased));
+        // latest ref keeps a value that changed while off-screen from being lost
+        setDisplay(Math.round(latest.current * eased));
         if (progress < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

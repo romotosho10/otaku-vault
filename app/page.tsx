@@ -10,7 +10,7 @@ import { NewsletterBand } from "@/components/newsletter";
 import { PollCard } from "@/components/poll-card";
 import { CountUp, Marquee, Reveal, SectionHead } from "@/components/ui";
 import { VaultMark } from "@/components/logo";
-import { formatDate, formatMoney, formatTime, useVault } from "@/lib/store";
+import { formatDate, formatMoney, formatTime, formatWeekday, useVault } from "@/lib/store";
 import { site, socials, ticketDesk } from "@/lib/site";
 
 export default function HomePage() {
@@ -113,7 +113,7 @@ export default function HomePage() {
                   <h2 className="mt-4 text-2xl font-extrabold leading-tight">Avengers: Doomsday</h2>
                   <p className="mt-1 text-[11px] text-mist">Otaku Vault × Filmhouse private screening</p>
                   <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.15em] text-flare">
-                    {formatDate(doomsday.date, { weekday: "short" })} · {formatTime(doomsday.date)}
+                    {formatWeekday(doomsday.date, "long")} {formatDate(doomsday.date)} · {formatTime(doomsday.date)}
                   </p>
                   <div className="mt-4">
                     <Countdown target={doomsday.date} />

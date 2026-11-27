@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatDate, formatMoney, formatTime, useVault } from "@/lib/store";
+import { formatDate, formatMoney, formatTime, formatWeekday, useVault } from "@/lib/store";
 import type { EventItem, MerchItem, Post } from "@/lib/types";
 import { VaultMark } from "./logo";
 
@@ -100,7 +100,7 @@ export function EventCard({ event }: { event: EventItem }) {
       </div>
       <div className="p-4">
         <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-flare">
-          {formatDate(event.date, { weekday: "short" })} · {formatTime(event.date)}
+          {formatWeekday(event.date)} {formatDate(event.date)} · {formatTime(event.date)}
         </p>
         <h3 className="mt-1.5 text-base font-bold leading-snug">{event.title}</h3>
         <p className="mt-1 text-[11px] text-mist">{event.venue}, {event.city}</p>

@@ -1023,6 +1023,17 @@ export function formatDate(value: string, opts?: Intl.DateTimeFormatOptions) {
   });
 }
 
+/**
+ * Weekday names are formatted separately from the date.
+ * Combining `weekday` with day/month/year gives different separators in Node's ICU and
+ * the browser's, which breaks hydration, so the parts are joined by hand instead.
+ */
+export function formatWeekday(value: string, style: "long" | "short" = "short") {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { weekday: style, timeZone: "Africa/Lagos" });
+}
+
 export function formatTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
