@@ -2,7 +2,7 @@
 
 import type { EventItem, Ticket } from "@/lib/types";
 import { formatDate, formatTime, formatWeekday } from "@/lib/store";
-import { VaultMark } from "./logo";
+import { BrandLogo } from "./logo";
 
 /** Deterministic block pattern so every ticket code draws its own mark. */
 function codeGrid(seed: string) {
@@ -23,9 +23,7 @@ export function VirtualTicket({ ticket, event }: { ticket: Ticket; event?: Event
     <div className="on-dark overflow-hidden rounded-2xl border border-white/15 bg-[#0b0b12]">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-ember/20 via-transparent to-flare/10 px-5 py-4">
         <div className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-black/40">
-            <VaultMark className="h-6 w-6 text-flare" />
-          </span>
+          <BrandLogo className="h-11 w-11" />
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-cream">
               Otaku<span className="text-ember">_</span>Vault

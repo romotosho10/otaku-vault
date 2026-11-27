@@ -64,7 +64,7 @@ You get a URL like `https://otaku-vault.vercel.app`. That is the link to send th
 
 ## 5. Before you send the link
 
-Three things still need real values:
+Two things still need real values, plus one reminder:
 
 1. **Bank details** — `lib/site.ts` → `ticketDesk.bank`. Replace the bank name, account name and
    account number with the vault's real account. The ticket desk shows a placeholder until you do,
@@ -72,9 +72,10 @@ Three things still need real values:
 2. **Exec photos** — drop them in `public/img/` named exactly:
    `exec-ken.webp`, `exec-vernum.webp`, `exec-sarzye.webp`, `exec-leo.webp`, `exec-zodiac.webp`,
    `exec-trojan.webp`, `exec-vincent.webp`, `exec-truecomrade.webp`, `exec-ares.webp`,
-   `exec-azriel.webp`. Anything missing falls back to initials automatically.
-3. **Tournament art** — `public/img/tourney-banner.webp` (champion banner) and
-   `public/img/tourney-bracket.webp` (the finished bracket). Missing files are hidden cleanly.
+   `exec-azriel.webp`. Anything missing falls back to the exec's initials automatically.
+3. **Tournament & brand art** — already supplied: `tourney-banner.webp` (Kakashi champion
+   poster), `tourney-bracket.webp` (finished bracket), `brand-logo.webp`, `brand-banner.webp` and
+   `brand-vault-house.webp`. Replace the files to swap the art without touching code.
 
 Commit and push after adding them, and Vercel redeploys on its own:
 

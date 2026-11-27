@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useVault } from "@/lib/store";
 import { site, socials } from "@/lib/site";
-import { VaultMark } from "./logo";
+import { BrandLogo } from "./logo";
 
 export function SiteFooter() {
   const { subscribe } = useVault();
@@ -21,9 +21,16 @@ export function SiteFooter() {
       <div className="container-x relative">
         <div className="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
           <div>
-            <Link href="/" className="group inline-flex items-center gap-2.5">
-              <VaultMark className="h-9 w-9 text-cream" />
-              <span className="text-sm font-extrabold tracking-[0.2em]">OTAKU<span className="text-ember">_</span>VAULT</span>
+            <Link href="/" className="group inline-flex items-center gap-3">
+              <BrandLogo className="h-12 w-12" />
+              <span className="leading-none">
+                <span className="block text-sm font-extrabold tracking-[0.2em]">
+                  OTAKU<span className="text-ember">_</span>VAULT
+                </span>
+                <span className="mt-1.5 block font-mono text-[8px] uppercase tracking-[0.24em] text-mist">
+                  Where fiction never ends
+                </span>
+              </span>
             </Link>
             <p className="mt-4 max-w-xs text-xs leading-relaxed text-mist">
               A home for anime, manga and film fans in Benin City, Edo State and beyond.

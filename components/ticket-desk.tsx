@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useVault } from "@/lib/store";
 import { site, ticketDesk } from "@/lib/site";
 import type { EventItem, Ticket } from "@/lib/types";
-import { VaultMark } from "./logo";
+import { BrandLogo } from "./logo";
 import { VirtualTicket } from "./virtual-ticket";
 
 type Step = "seats" | "details" | "pay" | "pass";
@@ -297,7 +297,7 @@ export function TicketDesk({ event }: { event: EventItem }) {
         {step === "pass" && ticket && (
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <VaultMark className="mt-0.5 h-6 w-6 shrink-0 text-flare" />
+              <BrandLogo className="mt-0.5 h-8 w-8 shrink-0" />
               <div>
                 <h3 className="text-lg font-extrabold">
                   {ticket.status === "confirmed" ? "You are in." : "Seat held."}

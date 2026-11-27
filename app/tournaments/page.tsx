@@ -54,17 +54,19 @@ export default function TournamentsPage() {
 
         <Reveal>
           <div className="on-dark relative overflow-hidden rounded-3xl border border-white/12 bg-[#0a0a10]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,77,46,0.28),transparent_60%)]" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={champion.banner}
-              alt="Side Character Cup banner"
-              onError={(event) => {
-                event.currentTarget.style.opacity = "0";
-              }}
-              className="absolute inset-0 h-full w-full object-cover opacity-45"
-            />
-            <div className="relative grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-end md:p-9">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,77,46,0.24),transparent_55%)]" />
+            <div className="relative grid gap-5 p-5 md:grid-cols-[minmax(0,290px)_1fr] md:items-center md:gap-8 md:p-8">
+              <figure className="overflow-hidden rounded-2xl border border-white/12 bg-black">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={champion.banner}
+                  alt={`${champion.champion} — ${champion.name} champion`}
+                  onError={(event) => {
+                    event.currentTarget.parentElement?.style.setProperty("display", "none");
+                  }}
+                  className="h-full w-full object-cover"
+                />
+              </figure>
               <div>
                 <span className="chip !border-flare/40 !bg-black/50 !text-flare">Champion</span>
                 <h2 className="display mt-3 text-4xl md:text-5xl">{champion.champion}</h2>
@@ -76,12 +78,12 @@ export default function TournamentsPage() {
                   <span className="rounded-full border border-white/15 px-2.5 py-1">{champion.edition}</span>
                   <span className="rounded-full border border-white/15 px-2.5 py-1">803 — 779</span>
                 </div>
-              </div>
-              <div className="rounded-2xl border border-white/12 bg-black/50 p-4">
-                <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-mist">Prize</p>
-                <p className="mt-1 max-w-[220px] text-[12px] font-semibold leading-relaxed text-cream">
-                  {champion.prize}
-                </p>
+                <div className="mt-4 rounded-2xl border border-white/12 bg-black/50 p-4">
+                  <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-mist">Prize</p>
+                  <p className="mt-1 max-w-[380px] text-[12px] font-semibold leading-relaxed text-cream">
+                    {champion.prize}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

@@ -16,7 +16,7 @@ export default function ExecPage() {
         <div className="container-x relative py-12 md:py-16">
           <span className="kicker">Exec team</span>
           <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">
-            Six people. <span className="text-gradient">One vault.</span>
+            Ten people. <span className="text-gradient">One vault.</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist">
             The exec team runs content, events, partnerships, design, moderation and the tech that

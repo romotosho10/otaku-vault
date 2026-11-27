@@ -9,7 +9,7 @@ import { FanArtGallery } from "@/components/fanart-gallery";
 import { NewsletterBand } from "@/components/newsletter";
 import { PollCard } from "@/components/poll-card";
 import { CountUp, Marquee, Reveal, SectionHead } from "@/components/ui";
-import { VaultMark } from "@/components/logo";
+import { BrandLogo, VaultMark } from "@/components/logo";
 import { formatDate, formatMoney, formatTime, formatWeekday, useVault } from "@/lib/store";
 import { site, socials, ticketDesk } from "@/lib/site";
 
@@ -40,7 +40,7 @@ export default function HomePage() {
                   <span className="brand-ring relative grid h-[54px] w-[54px] place-items-center overflow-hidden rounded-2xl border border-white/15 bg-black/50">
                     <span className="absolute inset-0 animate-spinSlow bg-[conic-gradient(from_0deg,transparent_10%,#ff4d2e_55%,transparent_75%)] opacity-80" />
                     <span className="absolute inset-[1.5px] rounded-[14px] bg-[#08080e]" />
-                    <VaultMark className="relative h-7 w-7 text-flare" />
+                    <BrandLogo className="relative h-9 w-9" />
                   </span>
                   <span className="text-[11px] font-extrabold uppercase tracking-[0.34em] text-cream">
                     Otaku<span className="text-ember">_</span>Vault
@@ -375,6 +375,23 @@ export default function HomePage() {
             action={<Link href="/fiction" className="btn btn-ghost">Browse the hub →</Link>}
           />
         </Reveal>
+        <Reveal>
+          <figure className="relative mb-4 overflow-hidden rounded-3xl border border-white/10 bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/brand-vault-house.webp"
+              alt="An isometric cutaway of the Otaku Vault clubhouse built into a mountain, with anime art hung on every floor"
+              className="h-56 w-full object-cover object-center md:h-72"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-transparent" />
+            <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 p-4 md:p-6">
+              <p className="display text-xl md:text-2xl">The vault has floors.</p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-mist">
+                Thirteen rooms · one building
+              </p>
+            </figcaption>
+          </figure>
+        </Reveal>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {state.fandoms.slice(0, 8).map((group, index) => (
             <Reveal key={group.id} delay={index * 50}>
@@ -456,6 +473,23 @@ export default function HomePage() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      {/* BRAND */}
+      <section className="container-x section pt-0" id="brand">
+        <Reveal>
+          <div className="overflow-hidden rounded-3xl border border-white/10 bg-black">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/brand-banner.webp"
+              alt="Otaku Vault banner — Where Fiction Never Ends"
+              className="mx-auto h-auto w-full max-w-[920px]"
+            />
+          </div>
+          <p className="mt-2 text-center font-mono text-[9px] uppercase tracking-[0.26em] text-mist/70">
+            The house banner · drawn in Benin City
+          </p>
+        </Reveal>
       </section>
 
       {/* FOLLOW */}

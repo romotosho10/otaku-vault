@@ -1,6 +1,6 @@
 import type { VaultState } from "./types";
 
-export const STORAGE_KEY = "otaku-vault:v3";
+export const STORAGE_KEY = "otaku-vault:v4";
 export const ADMIN_PASSCODE = "vault2026";
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
@@ -14,7 +14,7 @@ export const topFights = [
 ];
 
 export const seed: VaultState = {
-  version: 3,
+  version: 4,
   posts: [
     {
       id: "p1",
@@ -359,6 +359,54 @@ export const seed: VaultState = {
   },
   fanart: [
     {
+      id: "fa4",
+      title: "Doom Punk",
+      artist: "@slimjoe",
+      credit: "JARTS",
+      fandom: "Movies",
+      image: "/img/doom-punk.webp",
+      gradient: "linear-gradient(150deg,#141414,#5c0f0f)",
+      likes: 733,
+      status: "approved",
+      kind: "Fanart",
+    },
+    {
+      id: "fa6",
+      title: "Sunbound",
+      artist: "@slimjoe",
+      credit: "JARTS",
+      fandom: "Original",
+      image: "/img/vault-walls-05.webp",
+      gradient: "linear-gradient(150deg,#1a1408,#c99a3d)",
+      likes: 688,
+      status: "approved",
+      kind: "Fanart",
+    },
+    {
+      id: "fa8",
+      title: "Half-Light",
+      artist: "@slimjoe",
+      credit: "JARTS",
+      fandom: "Original",
+      image: "/img/vault-walls-07.webp",
+      gradient: "linear-gradient(150deg,#101010,#d8d4d0)",
+      likes: 604,
+      status: "approved",
+      kind: "Fanart",
+    },
+    {
+      id: "fa7",
+      title: "Unholy Sign",
+      artist: "@slimjoe",
+      credit: "JARTS",
+      fandom: "Movies",
+      image: "/img/vault-walls-06.webp",
+      gradient: "linear-gradient(150deg,#0a0a0a,#3a3a3a)",
+      likes: 577,
+      status: "approved",
+      kind: "Fanart",
+    },
+    {
       id: "fa1",
       title: "Night Signal",
       artist: "@slimjoe",
@@ -367,18 +415,6 @@ export const seed: VaultState = {
       image: "/img/vault-walls-01.webp",
       gradient: "linear-gradient(150deg,#0b1420,#1d4a5c)",
       likes: 642,
-      status: "approved",
-      kind: "Fanart",
-    },
-    {
-      id: "fa2",
-      title: "Green Room",
-      artist: "@slimjoe",
-      credit: "JARTS",
-      fandom: "Original",
-      image: "/img/vault-walls-02.webp",
-      gradient: "linear-gradient(150deg,#0f1c12,#2f6b34)",
-      likes: 588,
       status: "approved",
       kind: "Fanart",
     },
@@ -395,14 +431,14 @@ export const seed: VaultState = {
       kind: "Fanart",
     },
     {
-      id: "fa4",
-      title: "Doom Punk",
+      id: "fa2",
+      title: "Green Room",
       artist: "@slimjoe",
       credit: "JARTS",
-      fandom: "Movies",
-      image: "/img/doom-punk.webp",
-      gradient: "linear-gradient(150deg,#141414,#5c0f0f)",
-      likes: 733,
+      fandom: "Original",
+      image: "/img/vault-walls-02.webp",
+      gradient: "linear-gradient(150deg,#0f1c12,#2f6b34)",
+      likes: 588,
       status: "approved",
       kind: "Fanart",
     },

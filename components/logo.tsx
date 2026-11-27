@@ -14,10 +14,27 @@ export function VaultMark({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
+/** The vault's real emblem, dropped in by the founder. Sits on a white seal so the ink reads on dark chrome. */
+export function BrandLogo({ className = "h-9 w-9" }: { className?: string }) {
+  return (
+    <span
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-white/25 ${className}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/img/brand-logo.webp"
+        alt="Otaku Vault logo"
+        draggable={false}
+        className="h-full w-full scale-[1.04] object-contain"
+      />
+    </span>
+  );
+}
+
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <VaultMark className="h-8 w-8 text-cream transition-colors duration-300 group-hover:text-ember md:h-9 md:w-9" />
+      <BrandLogo className="h-9 w-9 md:h-10 md:w-10" />
       <span className="leading-none">
         <span className="block text-[15px] font-extrabold tracking-[0.18em] md:text-[17px]">
           OTAKU<span className="text-ember">_</span>VAULT
