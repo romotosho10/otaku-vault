@@ -10,13 +10,18 @@ import React, {
   useState,
 } from "react";
 import { ADMIN_PASSCODE, STORAGE_KEY, seed } from "./seed";
+import { BADGES, TIME_AWARD_CAP, TIME_AWARD_SECONDS, XP } from "./xp";
 import type {
   Comment,
   EventItem,
   FanArt,
+  FeedItem,
+  LeaderEntry,
   MerchItem,
   Post,
+  Ticket,
   VaultState,
+  XpAction,
 } from "./types";
 
 type Toast = { id: number; message: string; tone: "ok" | "warn" | "info" };
@@ -70,6 +75,14 @@ type VaultApi = {
   adminAdjustXp: (id: string, delta: number) => void;
   adminClearRsvps: () => void;
   resetAll: () => void;
+  bookTicket: (input: { eventId: string; name: string; email: string; phone: string; quantity: number }) => Ticket | null;
+  confirmTicket: (id: string) => void;
+  likeFeed: (id: string) => void;
+  addChat: (roomId: string, body: string) => boolean;
+  claimWhatsapp: (code: string) => boolean;
+  checkIn: () => void;
+  awardXp: (action: XpAction) => void;
+  myEntry: LeaderEntry | null;
 };
 
 const VaultContext = createContext<VaultApi | null>(null);
@@ -81,6 +94,13 @@ const uid = () =>
 
 const normalize = (value: string) =>
   value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const addXp = (board: LeaderEntry[], handle: string, amount: number) =>
+  board.map((entry) =>
+    entry.handle === handle ? { ...entry, xp: Math.max(0, entry.xp + amount) } : entry,
+  );
+
+const today = () => new Date().toISOString().slice(0, 10);
 
 export function VaultProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<VaultState>(seed);
@@ -127,14 +147,73 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     setState((current) => patch(current));
   }, []);
 
+  /** Adds XP to the signed-in member and re-derives their badges. */
+  const awardXp = useCallback(
+    (action: XpAction) => {
+      const amount = XP[action];
+      if (!amount) return;
+      patchState((current) => {
+        if (!current.member) return current;
+        const leaderboard = addXp(current.leaderboard, current.member.handle, amount);
+        const earned = leaderboard.find((entry) => entry.handle === current.member?.handle)?.xp ?? 0;
+        const badges = BADGES.filter((badge) => earned >= badge.min).map((badge) => badge.id);
+        return {
+          ...current,
+          leaderboard,
+          badges,
+          awards: [
+            { id: uid(), memberId: current.member.id, action, amount, at: new Date().toISOString() },
+            ...current.awards,
+          ].slice(0, 60),
+        };
+      });
+    },
+    [patchState],
+  );
+
+  const myEntry = useMemo<LeaderEntry | null>(
+    () =>
+      state.member
+        ? state.leaderboard.find((entry) => entry.handle === state.member?.handle) ?? null
+        : null,
+    [state.leaderboard, state.member],
+  );
+
+  /* Interaction time: one award per five visible minutes, capped per session. */
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      setState((current) => {
+        if (!current.member) return current;
+        if (current.timeAwards >= TIME_AWARD_CAP) return current;
+        const seconds = current.sessionSeconds + 15;
+        if (seconds < TIME_AWARD_SECONDS) return { ...current, sessionSeconds: seconds };
+        const leaderboard = addXp(current.leaderboard, current.member.handle, XP.time);
+        const earned = leaderboard.find((entry) => entry.handle === current.member?.handle)?.xp ?? 0;
+        return {
+          ...current,
+          sessionSeconds: seconds - TIME_AWARD_SECONDS,
+          timeAwards: current.timeAwards + 1,
+          leaderboard,
+          badges: BADGES.filter((badge) => earned >= badge.min).map((badge) => badge.id),
+        };
+      });
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, [ready]);
+
   const rsvpCount = useCallback(
     (eventId: string) => {
       const event = state.events.find((item) => item.id === eventId);
       const base = event?.rsvps ?? 0;
       const local = state.rsvps.filter((item) => item.eventId === eventId).length;
-      return base + local;
+      const booked = state.tickets
+        .filter((item) => item.eventId === eventId)
+        .reduce((sum, item) => sum + item.quantity, 0);
+      return base + local + booked;
     },
-    [state.events, state.rsvps],
+    [state.events, state.rsvps, state.tickets],
   );
 
   const join = useCallback(
@@ -194,9 +273,10 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
             : poll,
         ),
       }));
-      toast("Vote locked in.");
+      awardXp("vote");
+      toast("Vote locked in · +25 XP");
     },
-    [patchState, state.votedPolls, toast],
+    [awardXp, patchState, state.votedPolls, toast],
   );
 
   const voteMatch = useCallback(
@@ -217,9 +297,10 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
             : match,
         ),
       }));
-      toast("Bracket vote counted.");
+      awardXp("vote");
+      toast("Bracket vote counted · +25 XP");
     },
-    [patchState, state.votedMatches, toast],
+    [awardXp, patchState, state.votedMatches, toast],
   );
 
   const likePost = useCallback(
@@ -234,8 +315,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           post.id === id ? { ...post, likes: post.likes + (liked ? -1 : 1) } : post,
         ),
       }));
+      if (!liked) awardXp("like");
     },
-    [patchState, state.likedPosts],
+    [awardXp, patchState, state.likedPosts],
   );
 
   const addComment = useCallback(
@@ -254,10 +336,11 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
         date: new Date().toISOString(),
       };
       patchState((current) => ({ ...current, comments: [comment, ...current.comments] }));
-      toast("Comment posted.");
+      awardXp("comment");
+      toast("Comment posted · +15 XP");
       return true;
     },
-    [patchState, state.member, toast],
+    [awardXp, patchState, state.member, toast],
   );
 
   const rsvp = useCallback(
@@ -318,8 +401,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           art.id === id ? { ...art, likes: art.likes + (liked ? -1 : 1) } : art,
         ),
       }));
+      if (!liked) awardXp("like");
     },
-    [patchState, state.likedArt],
+    [awardXp, patchState, state.likedArt],
   );
 
   const submitArt = useCallback(
@@ -341,9 +425,10 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
         status: "pending",
       };
       patchState((current) => ({ ...current, fanart: [art, ...current.fanart] }));
-      toast("Submitted. An exec will review it shortly.");
+      awardXp("art");
+      toast("Submitted. An exec will review it shortly · +80 XP");
     },
-    [patchState, toast],
+    [awardXp, patchState, toast],
   );
 
   const guessChallenge = useCallback(
@@ -360,19 +445,133 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           ...current.challenge,
           entries: current.challenge.entries + 1,
         },
-        leaderboard: correct
-          ? current.leaderboard.map((entry) =>
-              entry.handle === (current.member?.handle ?? "")
-                ? { ...entry, xp: entry.xp + 1200 }
-                : entry,
-            )
-          : current.leaderboard,
       }));
-      toast(correct ? "Correct. +1,200 XP to your vault record." : "Locked in. Reveal drops Friday 8PM.", correct ? "ok" : "info");
+      if (correct) awardXp("challenge");
+      toast(correct ? "Correct. +1,200 XP and a new badge." : "Locked in. Reveal drops Friday 8PM.", correct ? "ok" : "info");
       return correct;
     },
-    [patchState, state.challenge.answer, state.challengeGuess, state.member, toast],
+    [awardXp, patchState, state.challenge.answer, state.challengeGuess, toast],
   );
+
+  const bookTicket = useCallback(
+    (input: { eventId: string; name: string; email: string; phone: string; quantity: number }) => {
+      if (!input.name.trim() || !input.email.includes("@")) {
+        toast("Add your name and a valid email so the ticket can reach you.", "warn");
+        return null;
+      }
+      const event = state.events.find((item) => item.id === input.eventId);
+      const price = event?.ticketPrice ?? 6500;
+      const quantity = Math.max(1, Math.min(10, Math.round(input.quantity) || 1));
+      const ticket: Ticket = {
+        id: uid(),
+        code: `OV-${Math.random().toString(36).slice(2, 6).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        eventId: input.eventId,
+        name: input.name.trim(),
+        email: input.email.trim(),
+        phone: input.phone.trim(),
+        quantity,
+        amount: price * quantity,
+        reference: `OV${Date.now().toString(36).toUpperCase()}`,
+        status: "awaiting-payment",
+        createdAt: new Date().toISOString(),
+      };
+      patchState((current) => ({ ...current, tickets: [ticket, ...current.tickets] }));
+      if (state.member) awardXp("ticket");
+      toast(`Seat reserved. Transfer ₦${ticket.amount.toLocaleString("en-NG")} with reference ${ticket.reference}.`);
+      return ticket;
+    },
+    [awardXp, patchState, state.events, state.member, toast],
+  );
+
+  const confirmTicket = useCallback(
+    (id: string) => {
+      patchState((current) => ({
+        ...current,
+        tickets: current.tickets.map((ticket) =>
+          ticket.id === id ? { ...ticket, status: "confirmed" } : ticket,
+        ),
+      }));
+      toast("Payment noted. Your ticket is confirmed.", "ok");
+    },
+    [patchState, toast],
+  );
+
+  const likeFeed = useCallback(
+    (id: string) => {
+      const liked = state.likedFeed.includes(id);
+      patchState((current) => ({
+        ...current,
+        likedFeed: liked
+          ? current.likedFeed.filter((item) => item !== id)
+          : [...current.likedFeed, id],
+        feed: current.feed.map((item) =>
+          item.id === id ? { ...item, likes: item.likes + (liked ? -1 : 1) } : item,
+        ),
+      }));
+      if (!liked) awardXp("like");
+    },
+    [awardXp, patchState, state.likedFeed],
+  );
+
+  const addChat = useCallback(
+    (roomId: string, body: string) => {
+      if (!state.member) {
+        toast("Join the vault to post in the rooms.", "warn");
+        return false;
+      }
+      if (!body.trim()) return false;
+      patchState((current) => ({
+        ...current,
+        chat: [
+          ...current.chat,
+          {
+            id: uid(),
+            roomId,
+            author: state.member!.name,
+            handle: state.member!.handle,
+            body: body.trim(),
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      }));
+      awardXp("forum");
+      toast("Message posted · +30 XP");
+      return true;
+    },
+    [awardXp, patchState, state.member, toast],
+  );
+
+  const claimWhatsapp = useCallback(
+    (code: string) => {
+      if (!state.member) {
+        toast("Join the vault first, then claim the code.", "warn");
+        return false;
+      }
+      const cleaned = code.trim().toUpperCase();
+      if (!state.whatsappCodes.includes(cleaned)) {
+        toast("That code is not live. Check the pinned message in the group.", "warn");
+        return false;
+      }
+      patchState((current) => ({
+        ...current,
+        whatsappCodes: current.whatsappCodes.filter((item) => item !== cleaned),
+      }));
+      awardXp("whatsapp");
+      toast("WhatsApp check-in counted · +40 XP");
+      return true;
+    },
+    [awardXp, patchState, state.member, state.whatsappCodes, toast],
+  );
+
+  const checkIn = useCallback(() => {
+    if (state.checkinDate === today()) {
+      toast("Already checked in today.", "info");
+      return;
+    }
+    patchState((current) => ({ ...current, checkinDate: today() }));
+    awardXp("checkin");
+    toast("Checked in · +20 XP");
+  }, [awardXp, patchState, state.checkinDate, toast]);
 
   const adminLogin = useCallback(
     (passcode: string) => {
@@ -738,6 +937,14 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       adminAdjustXp,
       adminClearRsvps,
       resetAll,
+      bookTicket,
+      confirmTicket,
+      likeFeed,
+      addChat,
+      claimWhatsapp,
+      checkIn,
+      awardXp,
+      myEntry,
     }),
     [
       state,
@@ -781,6 +988,14 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       adminAdjustXp,
       adminClearRsvps,
       resetAll,
+      bookTicket,
+      confirmTicket,
+      likeFeed,
+      addChat,
+      claimWhatsapp,
+      checkIn,
+      awardXp,
+      myEntry,
     ],
   );
 

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { Bracket } from "@/components/bracket";
+import { ExecAvatar } from "@/components/exec-avatar";
 import { PollCard } from "@/components/poll-card";
 import { Reveal, SectionHead, StatTile } from "@/components/ui";
+import { topFights } from "@/lib/seed";
 import { useVault } from "@/lib/store";
 
 export default function TournamentsPage() {
@@ -13,35 +15,113 @@ export default function TournamentsPage() {
     0,
   );
   const bracketVotes = state.bracket.reduce((sum, match) => sum + match.a.votes + match.b.votes, 0);
-  const liveMatches = state.bracket.filter((match) => match.status === "live").length;
+  const champion = state.tournament;
 
   return (
     <>
       <header className="relative overflow-hidden border-b border-white/8">
-        <div className="orb -top-10 left-1/3 h-56 w-56 bg-ember/20" />
         <div className="container-x relative py-12 md:py-16">
-          <span className="kicker">Tournaments · Live voting</span>
+          <span className="kicker">Tournaments · Results and live voting</span>
           <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">
             Every vote is <span className="text-gradient">on the board.</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist">
-            Vault Cup runs in seasons. Vote in the polls, settle the bracket, and watch the counts
-            move in real time. One member, one vote, zero bots.
+            The Side Character Cup is settled. The Vault Cup is still open. One member, one vote, and
+            every count is audited by the exec team.
           </p>
           <div className="mt-7 grid max-w-2xl grid-cols-3 gap-3">
             <StatTile label="Poll votes" value={totalVotes} hint="This season" />
-            <StatTile label="Bracket votes" value={bracketVotes} hint={`${liveMatches} live matches`} />
-            <StatTile label="Tournaments" value={96} hint="All-time" />
+            <StatTile label="Bracket votes" value={bracketVotes} hint="Side Character Cup" />
+            <StatTile label="Champions" value={state.hall.length} hint="All-time" />
           </div>
         </div>
       </header>
 
-      <section className="container-x section">
+      {/* CHAMPION */}
+      <section className="container-x section" id="champion">
+        <Reveal>
+          <SectionHead
+            kicker="Result · Side Character Cup 2026"
+            title="Kakashi took it."
+            copy={champion.note}
+            action={
+              <Link href="#bracket" className="btn btn-ghost !text-[11px]">
+                See the bracket →
+              </Link>
+            }
+          />
+        </Reveal>
+
+        <Reveal>
+          <div className="on-dark relative overflow-hidden rounded-3xl border border-white/12 bg-[#0a0a10]">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,77,46,0.28),transparent_60%)]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={champion.banner}
+              alt="Side Character Cup banner"
+              onError={(event) => {
+                event.currentTarget.style.opacity = "0";
+              }}
+              className="absolute inset-0 h-full w-full object-cover opacity-45"
+            />
+            <div className="relative grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-end md:p-9">
+              <div>
+                <span className="chip !border-flare/40 !bg-black/50 !text-flare">Champion</span>
+                <h2 className="display mt-3 text-4xl md:text-5xl">{champion.champion}</h2>
+                <p className="mt-2 text-sm text-mist">
+                  def. <span className="text-cream">{champion.runnerUp}</span> in the grand final
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-mist">
+                  <span className="rounded-full border border-white/15 px-2.5 py-1">{champion.name}</span>
+                  <span className="rounded-full border border-white/15 px-2.5 py-1">{champion.edition}</span>
+                  <span className="rounded-full border border-white/15 px-2.5 py-1">803 — 779</span>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/12 bg-black/50 p-4">
+                <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-mist">Prize</p>
+                <p className="mt-1 max-w-[220px] text-[12px] font-semibold leading-relaxed text-cream">
+                  {champion.prize}
+                </p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* TOP TEN FIGHTS */}
+      <section className="container-x section pt-0" id="top-fights">
+        <Reveal>
+          <SectionHead
+            kicker="Exec competition"
+            title="Top Ten Fights — four winners"
+            copy="The admin team picked and defended a top ten. Four calls were voted the best of the run, and all four claimed the same prize: bragging rights and a pin set."
+          />
+        </Reveal>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {topFights.map((winner, index) => (
+            <Reveal key={winner.id} delay={index * 60}>
+              <div className="card card-hover h-full p-5">
+                <div className="flex items-start justify-between">
+                  <ExecAvatar name={winner.name} src={winner.avatar} accent="#ff4d2e" />
+                  <span className="font-mono text-[10px] text-flare">{winner.rank}</span>
+                </div>
+                <p className="mt-3 text-sm font-extrabold">{winner.name}</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-mist">{winner.handle}</p>
+                <p className="mt-3 text-[11px] font-semibold text-cream">{winner.fight}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-mist">{winner.note}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* OPEN POLLS */}
+      <section className="container-x section pt-0">
         <Reveal>
           <SectionHead
             kicker="Open polls"
             title="Live voting"
-            copy="Results lock the moment you vote. Execs can reset or extend a poll from the console."
+            copy="Results lock the moment you vote. Every vote banks 25 XP."
           />
         </Reveal>
         <div className="grid gap-4 md:grid-cols-2">
@@ -53,21 +133,24 @@ export default function TournamentsPage() {
         </div>
       </section>
 
+      {/* BRACKET */}
       <section className="container-x section pt-0" id="bracket">
         <Reveal>
           <SectionHead
-            kicker="Vault Cup 2026"
-            title="The bracket"
-            copy="Quarterfinals are live. Once a match closes, the exec team advances the winner."
-            action={<Link href="/admin" className="btn btn-ghost !text-[11px]">Exec controls →</Link>}
+            kicker={champion.name}
+            title="The bracket, as it finished"
+            copy="All three rounds are closed. Vote counts are final and every winner advanced on the board."
+            action={
+              <Link href="/admin" className="btn btn-ghost !text-[11px]">
+                Exec controls →
+              </Link>
+            }
           />
         </Reveal>
         <Reveal>
           <div className="card p-4 md:p-6">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="chip !border-ember/40 !bg-ember/10 !text-[#ffb9a8]">
-                <span className="ticker-dot h-1.5 w-1.5 rounded-full bg-ember" /> Round of 16
-              </span>
+              <span className="chip">Closed</span>
               <span className="chip">Best of one</span>
               <span className="chip">Public votes</span>
               <span className="ml-auto font-mono text-[9px] uppercase tracking-widest text-mist">
@@ -75,21 +158,31 @@ export default function TournamentsPage() {
               </span>
             </div>
             <Bracket />
-            <p className="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.16em] text-mist/70">
-              Tap a fighter to vote · winner advances automatically
-            </p>
+            {champion.bracketImage && (
+              <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={champion.bracketImage}
+                  alt="Side Character Cup bracket"
+                  onError={(event) => {
+                    event.currentTarget.parentElement?.style.setProperty("display", "none");
+                  }}
+                  className="w-full object-contain"
+                />
+              </div>
+            )}
           </div>
         </Reveal>
       </section>
 
+      {/* HALL */}
       <section className="relative border-y border-white/8 bg-black/25" id="hall">
-        <div className="orb right-10 top-10 h-52 w-52 bg-flare/15" />
-        <div className="container-x section relative">
+        <div className="container-x section">
           <Reveal>
             <SectionHead
               kicker="Hall of Fame"
               title="Past winners"
-              copy="Champions, runner-ups and the receipts. This wall only grows."
+              copy="Champions and the receipts. This wall only grows."
             />
           </Reveal>
 
@@ -111,31 +204,6 @@ export default function TournamentsPage() {
               </Reveal>
             ))}
           </div>
-
-          <Reveal>
-            <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
-              <table className="w-full text-left">
-                <thead className="bg-white/[0.04]">
-                  <tr className="font-mono text-[8px] uppercase tracking-[0.18em] text-mist">
-                    <th className="px-4 py-3">Year</th>
-                    <th className="px-4 py-3">Champion</th>
-                    <th className="hidden px-4 py-3 sm:table-cell">Runner-up</th>
-                    <th className="px-4 py-3">Event</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/8">
-                  {state.hall.map((entry) => (
-                    <tr key={entry.id} className="text-[12px] transition hover:bg-white/[0.03]">
-                      <td className="px-4 py-3 font-mono text-[10px] text-mist">{entry.year}</td>
-                      <td className="px-4 py-3 font-semibold text-cream">{entry.champion}</td>
-                      <td className="hidden px-4 py-3 text-mist sm:table-cell">{entry.runnerUp}</td>
-                      <td className="px-4 py-3 text-[11px] text-mist">{entry.event}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Reveal>
         </div>
       </section>
 

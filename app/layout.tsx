@@ -16,8 +16,15 @@ export const metadata: Metadata = {
   keywords: ["anime", "manga", "manhwa", "Otaku Vault", "Doomsday", "Filmhouse", "tournament", "fanart"],
   openGraph: {
     title: "Otaku Vault — Anime & Fandom Society",
-    description: "Tournaments, live voting, screenings and the loudest fandom community.",
-    images: ["/img/hero.jpg"],
+    description:
+      "Tournaments, live voting, the Doomsday × Filmhouse screening and the loudest fandom community in Benin City.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Otaku Vault — Anime & Fandom Society",
+    description:
+      "Tournaments, live voting, the Doomsday × Filmhouse screening and the loudest fandom community in Benin City.",
   },
 };
 

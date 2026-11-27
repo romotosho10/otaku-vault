@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { ExecAvatar } from "@/components/exec-avatar";
 import { Reveal, SectionHead } from "@/components/ui";
-import { site } from "@/lib/site";
+import { site, socials } from "@/lib/site";
 import { useVault } from "@/lib/store";
 
 export default function ExecPage() {
@@ -38,12 +39,7 @@ export default function ExecPage() {
                   style={{ background: `${exec.accent}44` }}
                 />
                 <div className="relative flex items-start justify-between">
-                  <span
-                    className="grid h-14 w-14 place-items-center rounded-2xl text-base font-extrabold"
-                    style={{ background: `linear-gradient(140deg, ${exec.accent}88, rgba(255,255,255,0.05))` }}
-                  >
-                    {exec.name.split(" ").map((part) => part[0]).join("")}
-                  </span>
+                  <ExecAvatar name={exec.name} src={exec.avatar} accent={exec.accent} />
                   <span className="chip !text-[8px]">Exec</span>
                 </div>
                 <h2 className="relative mt-4 text-lg font-extrabold leading-tight">{exec.name}</h2>
@@ -113,12 +109,7 @@ export default function ExecPage() {
           <div className="card p-5">
             <p className="label-mono">Follow</p>
             <div className="mt-3 space-y-2">
-              {[
-                { label: "Instagram", href: site.instagram },
-                { label: "X / Twitter", href: site.x },
-                { label: "TikTok", href: site.tiktok },
-                { label: "Discord", href: site.discord },
-              ].map((item) => (
+              {socials.map((item) => (
                 <a key={item.label} href={item.href} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg border border-white/8 px-3 py-2 text-[11px] text-mist transition hover:border-white/25 hover:text-cream">
                   {item.label} <span>↗</span>
                 </a>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useVault } from "@/lib/store";
-import { site } from "@/lib/site";
+import { site, socials } from "@/lib/site";
 import { VaultMark } from "./logo";
 
 export function SiteFooter() {
@@ -30,12 +30,7 @@ export function SiteFooter() {
               Tournaments, screenings, fanart and the loudest group chat on the internet.
             </p>
             <div className="mt-5 flex gap-2">
-              {[
-                { label: "WhatsApp", href: site.whatsapp },
-                { label: "Instagram", href: site.instagram },
-                { label: "X", href: site.x },
-                { label: "Discord", href: site.discord },
-              ].map((social) => (
+              {socials.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}

@@ -1,32 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { EventCard, MerchCard, PostCard } from "@/components/cards";
 import { Bracket } from "@/components/bracket";
 import { ChallengeCard } from "@/components/challenge-card";
 import { Countdown } from "@/components/countdown";
+import { ExecAvatar } from "@/components/exec-avatar";
 import { FanArtGallery } from "@/components/fanart-gallery";
 import { NewsletterBand } from "@/components/newsletter";
 import { PollCard } from "@/components/poll-card";
-import { RsvpForm } from "@/components/rsvp-form";
-import { CountUp, Marquee, Reveal, SectionHead, StatTile } from "@/components/ui";
+import { CountUp, Marquee, Reveal, SectionHead } from "@/components/ui";
 import { VaultMark } from "@/components/logo";
 import { formatDate, formatMoney, formatTime, useVault } from "@/lib/store";
-import { site } from "@/lib/site";
+import { site, socials, ticketDesk } from "@/lib/site";
 
 export default function HomePage() {
   const { state, rsvpCount } = useVault();
-  const [fictionTab, setFictionTab] = useState("All");
   const doomsday = state.events.find((event) => event.featured) ?? state.events[0];
-  const drop = state.drops[0];
-  const latest = state.posts.slice(0, 3);
-  const approvedArt = state.fanart.filter((art) => art.status === "approved");
-  const pastEvents = state.events.filter((event) => event.kind === "past");
-  const totalAttendance = pastEvents.reduce((sum, event) => sum + (event.attendance ?? 0), 0);
-  const categories = ["All", "Anime", "Manga", "Manhwa", "Movies", "Games", "Comics"];
-  const fandomGrid = state.fandoms.filter((group) => fictionTab === "All" || group.category === fictionTab);
+  const seats = rsvpCount(doomsday.id);
+  const left = Math.max(0, doomsday.capacity - seats);
   const topFive = [...state.leaderboard].sort((a, b) => b.xp - a.xp).slice(0, 5);
+  const shots = state.fanart.filter((art) => art.status === "approved").slice(0, 3);
 
   return (
     <>
@@ -38,7 +31,6 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#07070c] via-[#07070c]/85 to-[#07070c]/30" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07070c] via-transparent to-[#07070c]/60" />
         </div>
-        <div className="orb left-[8%] top-24 h-64 w-64 bg-ember/30 animate-pulseGlow" />
 
         <div className="container-x relative pb-16 pt-14 md:pb-24 md:pt-24">
           <div className="grid items-center gap-10 lg:grid-cols-[1.25fr_0.75fr]">
@@ -56,7 +48,7 @@ export default function HomePage() {
                 </Link>
               </Reveal>
               <Reveal delay={40}>
-                <span className="kicker">Season 04 · Benin City, Edo State</span>
+                <span className="kicker">Benin City, Edo State</span>
               </Reveal>
               <Reveal delay={80}>
                 <h1 className="display mt-4 text-[3rem] leading-[0.9] sm:text-[4.2rem] lg:text-[5.4rem]">
@@ -67,9 +59,9 @@ export default function HomePage() {
               </Reveal>
               <Reveal delay={160}>
                 <p className="mt-5 max-w-xl text-sm leading-relaxed text-mist md:text-base">
-                  Anime, manga, film and games — held down by a community that actually shows up.
-                  Vote in live tournaments, RSVP to the Doomsday x Filmhouse IMAX screening, and
-                  drop your art in the vault.
+                  Anime, manga, film and games held down by a community that actually shows up. Book
+                  the Doomsday screening, vote in the bracket, post in the rooms, and put your art on
+                  the wall.
                 </p>
               </Reveal>
               <Reveal delay={240}>
@@ -78,10 +70,14 @@ export default function HomePage() {
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
                       <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.5-5.7c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.5-.6c.1-.2.1-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1 0 1.3.9 2.5 1 2.7.2.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3Z" />
                     </svg>
-                    Join WhatsApp channel
+                    Join the channel
                   </a>
-                  <Link href="/events#doomsday" className="btn btn-primary">RSVP for Doomsday</Link>
-                  <Link href="#feed" className="btn btn-ghost">Read the feed</Link>
+                  <Link href="/events#book" className="btn btn-primary">
+                    Book Doomsday · {formatMoney(ticketDesk.price)}
+                  </Link>
+                  <Link href="/feed" className="btn btn-ghost">
+                    Today&apos;s feed
+                  </Link>
                 </div>
               </Reveal>
 
@@ -89,13 +85,13 @@ export default function HomePage() {
                 <div className="mt-10 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
                     { value: 12400, label: "Members" },
-                    { value: 64, label: "Events run" },
-                    { value: 96, label: "Tournaments" },
-                    { value: 8, label: "Fandoms" },
+                    { value: 13, label: "Fandom rooms" },
+                    { value: 1, label: "IMAX screening" },
+                    { value: 6500, label: "Per seat" },
                   ].map((stat) => (
                     <div key={stat.label} className="border-l border-white/12 pl-3">
                       <p className="display text-xl md:text-2xl">
-                        <CountUp value={stat.value} suffix={stat.value > 999 ? "+" : ""} />
+                        <CountUp value={stat.value} />
                       </p>
                       <p className="mt-1 font-mono text-[8px] uppercase tracking-[0.2em] text-mist">{stat.label}</p>
                     </div>
@@ -124,20 +120,25 @@ export default function HomePage() {
                   </div>
                   <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-black/35 px-3 py-2.5">
                     <div>
-                      <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Seats claimed</p>
+                      <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Seats booked</p>
                       <p className="mt-0.5 text-lg font-extrabold tabular-nums">
-                        {rsvpCount(doomsday.id)}
+                        {seats}
                         <span className="text-xs font-medium text-mist"> / {doomsday.capacity}</span>
                       </p>
                     </div>
-                    <Link href="/events#doomsday" className="btn btn-primary !px-4 !py-2 !text-[11px]">RSVP</Link>
+                    <Link href="/events#book" className="btn btn-primary !px-4 !py-2 !text-[11px]">
+                      Book
+                    </Link>
                   </div>
                   <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
                     <div
                       className="h-full bg-gradient-to-r from-ember to-flare"
-                      style={{ width: `${Math.min(100, (rsvpCount(doomsday.id) / doomsday.capacity) * 100)}%` }}
+                      style={{ width: `${Math.min(100, (seats / doomsday.capacity) * 100)}%` }}
                     />
                   </div>
+                  <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.16em] text-mist">
+                    {left} seats left · {formatMoney(ticketDesk.price)} each
+                  </p>
                 </div>
               </div>
             </Reveal>
@@ -147,27 +148,33 @@ export default function HomePage() {
 
       <Marquee
         items={[
-          "Vault Cup 2026",
           "Doomsday × Filmhouse",
-          "Friday Challenge",
+          "₦6,500 per seat",
+          "Side Character Cup",
+          "Vault walls",
+          "Community rooms",
           "Guess The Character",
-          "Fanart drops",
-          "Limited merch",
-          "Fiction hub",
-          "Season 04",
+          "Merch market soon",
+          "Benin City",
         ]}
       />
 
-      {/* DOOMSDAY SPOTLIGHT */}
+      {/* TICKET SPOTLIGHT */}
       <section className="container-x section" id="doomsday">
         <div className="on-dark relative overflow-hidden rounded-3xl border border-white/12">
-          <div className="grid lg:grid-cols-[1.15fr_1fr]">
-            <div className="relative min-h-[280px] lg:min-h-[420px]">
+          <div className="grid lg:grid-cols-[1.05fr_1fr]">
+            <div className="relative min-h-[320px] lg:min-h-[440px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/doomsday.jpg" alt="Doomsday screening artwork" className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#0a0a10] lg:bg-gradient-to-r" />
+              <img
+                src="/img/doomsday-poster.webp"
+                alt="Avengers: Doomsday poster"
+                className="absolute inset-0 h-full w-full object-cover object-top"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a10] via-transparent to-transparent lg:hidden" />
-              <span className="absolute left-5 top-5 chip !border-ember/50 !bg-black/60 !text-flare">Selling fast</span>
+              <div className="absolute inset-0 hidden bg-gradient-to-r from-transparent to-[#0a0a10] lg:block" />
+              <span className="absolute left-5 top-5 chip !border-ember/50 !bg-black/60 !text-flare">
+                Booking open
+              </span>
             </div>
             <div className="relative bg-[#0a0a10] p-6 md:p-9">
               <span className="kicker">The vault goes to the movies</span>
@@ -175,17 +182,17 @@ export default function HomePage() {
                 Avengers: Doomsday <span className="text-gradient">× Filmhouse.</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-mist">
-                One screen. Two hundred and forty seats. The vault takes over Filmhouse Benin for
-                opening night — cosplay allowed, spoilers banned until 11PM, and an exec-moderated
-                debate panel right after the credits.
+                One screen, 240 seats, opening night in Benin. Book your seat, transfer the money with
+                the reference we generate, and your virtual ticket is issued on the spot with the vault
+                mark on it.
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: "Date", value: "18 Dec" },
                   { label: "Time", value: "6:00 PM" },
-                  { label: "Screen", value: "IMAX" },
-                  { label: "Seats", value: `${rsvpCount(doomsday.id)}/${doomsday.capacity}` },
+                  { label: "Price", value: "₦6,500" },
+                  { label: "Seats left", value: String(left) },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                     <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-mist">{item.label}</p>
@@ -195,11 +202,12 @@ export default function HomePage() {
               </div>
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link href="/events#doomsday" className="btn btn-primary">Reserve my seat</Link>
-                <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-widest text-mist">
-                  <span className="ticker-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  {Math.max(0, doomsday.capacity - rsvpCount(doomsday.id))} seats left
-                </div>
+                <Link href="/events#book" className="btn btn-primary">
+                  Book a seat
+                </Link>
+                <Link href="/events" className="btn btn-ghost">
+                  How booking works
+                </Link>
               </div>
             </div>
           </div>
@@ -210,152 +218,81 @@ export default function HomePage() {
       <section className="container-x section" id="feed">
         <Reveal>
           <SectionHead
-            kicker="Daily posts"
+            kicker="The feed · last 24 hours"
             title="Fresh from the vault"
-            copy="No filler, no engagement bait. Just the takes our execs argued about this week."
-            action={<Link href="/news" className="btn btn-ghost">All stories →</Link>}
+            copy="Anime news collected automatically, plus every announcement the admin team posts."
+            action={<Link href="/feed" className="btn btn-ghost">Open the feed →</Link>}
           />
         </Reveal>
-        <div className="grid gap-4 md:grid-cols-3">
-          {latest.map((post, index) => (
-            <Reveal key={post.id} delay={index * 70}>
-              <PostCard post={post} />
+        <div className="grid gap-3 md:grid-cols-2">
+          {state.feed.slice(0, 4).map((item, index) => (
+            <Reveal key={item.id} delay={index * 60}>
+              <article className="card flex h-full gap-4 p-4">
+                {item.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.image}
+                    alt=""
+                    className="h-20 w-20 shrink-0 rounded-lg border border-white/10 object-cover"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-flare">
+                    {item.tag} · {item.source}
+                  </p>
+                  <h3 className="mt-1 line-clamp-2 text-sm font-bold leading-snug">{item.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-mist">{item.summary}</p>
+                </div>
+              </article>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* TOURNAMENTS + POLLS */}
-      <section className="container-x section" id="tournaments">
-        <Reveal>
-          <SectionHead
-            kicker="Tournaments · Live voting"
-            title="The bracket is open. Pick a side."
-            copy="Every vote updates the board instantly. One vote per member per match, and execs audit the counts."
-            action={<Link href="/tournaments" className="btn btn-ghost">Full tournament →</Link>}
-          />
-        </Reveal>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Reveal>
-            <div className="space-y-4">
-              {state.polls.slice(0, 2).map((poll, index) => (
-                <PollCard key={poll.id} poll={poll} index={index} />
-              ))}
-            </div>
-          </Reveal>
-          <Reveal delay={90}>
-            <div className="card h-full p-5 md:p-6">
-              <div className="flex items-center justify-between">
-                <span className="kicker">Vault Cup 2026</span>
-                <span className="chip !border-white/15 !text-[9px]">Round of 16</span>
-              </div>
-              <h3 className="mt-3 text-xl font-extrabold">Who takes the crown?</h3>
-              <p className="mt-1.5 text-xs text-mist">Quarterfinals are live. Winners advance to the semifinals automatically.</p>
-              <div className="mt-4">
-                <Bracket />
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href="/tournaments#bracket" className="btn btn-primary !py-2 !text-[11px]">Vote in the bracket</Link>
-                <Link href="/tournaments#hall" className="btn btn-ghost !py-2 !text-[11px]">Hall of Fame</Link>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* HALL OF FAME + EVENT NUMBERS */}
-      <section className="relative overflow-hidden border-y border-white/8 bg-black/25">
-        <div className="orb right-0 top-0 h-56 w-56 bg-flare/15" />
-        <div className="container-x section relative">
+      {/* TOURNAMENT */}
+      <section className="relative border-y border-white/8 bg-black/25" id="tournaments">
+        <div className="container-x section">
           <Reveal>
             <SectionHead
-              kicker="Hall of Fame"
-              title="Legends never leave the vault"
-              copy="Past champions, past events, and the numbers that prove the community shows up."
-              action={<Link href="/tournaments#hall" className="btn btn-ghost">Enter the hall →</Link>}
+              kicker="Tournaments"
+              title="Kakashi took the Side Character Cup."
+              copy="803 to 779 in the final against Zoro. The Vault Cup is still open, and every vote moves the count instantly."
+              action={<Link href="/tournaments" className="btn btn-ghost">Full tournament →</Link>}
             />
           </Reveal>
-
-          <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {state.hall.slice(0, 4).map((entry, index) => (
-                <Reveal key={entry.id} delay={index * 60}>
-                  <div className="card card-hover h-full p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-mist">{entry.year}</span>
-                      <span className="text-flare">♛</span>
-                    </div>
-                    <p className="mt-2 text-sm font-extrabold leading-tight">{entry.champion}</p>
-                    <p className="mt-0.5 text-[10px] text-mist">def. {entry.runnerUp}</p>
-                    <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.16em] text-flare/80">{entry.event}</p>
-                    <p className="mt-2 text-[11px] leading-relaxed text-mist">{entry.note}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-
-            <Reveal delay={100}>
-              <div className="card p-5">
-                <p className="label-mono">Track record</p>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <StatTile label="Total attendance" value={totalAttendance} hint={`${pastEvents.length} past events`} />
-                  <StatTile label="Events hosted" value={pastEvents.length + 3} hint="Since 2024" />
-                  <StatTile label="Community wins" value={state.leaderboard.reduce((sum, row) => sum + row.wins, 0)} hint="Leaderboard credits" />
-                  <StatTile label="Fanart submitted" value={state.fanart.length} hint="Reviewed by execs" />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Reveal>
+              <div className="space-y-4">
+                {state.polls.slice(0, 2).map((poll, index) => (
+                  <PollCard key={poll.id} poll={poll} index={index} />
+                ))}
+              </div>
+            </Reveal>
+            <Reveal delay={90}>
+              <div className="card h-full p-5 md:p-6">
+                <div className="flex items-center justify-between">
+                  <span className="kicker">{state.tournament.name}</span>
+                  <span className="chip !border-flare/35 !text-[9px] !text-flare">Closed</span>
                 </div>
-                <div className="mt-4 space-y-2">
-                  {pastEvents.slice(0, 3).map((event) => (
-                    <div key={event.id} className="flex items-center justify-between rounded-lg border border-white/8 px-3 py-2">
-                      <span className="truncate text-[11px] text-cream">{event.title}</span>
-                      <span className="shrink-0 font-mono text-[9px] text-flare">{(event.attendance ?? 0).toLocaleString()}</span>
-                    </div>
-                  ))}
+                <h3 className="mt-3 text-xl font-extrabold">Champion: {state.tournament.champion}</h3>
+                <p className="mt-1.5 text-xs text-mist">
+                  def. {state.tournament.runnerUp} in the grand final.
+                </p>
+                <div className="mt-4">
+                  <Bracket />
                 </div>
-                <Link href="/events#archive" className="mt-3 inline-block font-mono text-[9px] uppercase tracking-widest text-cream underline decoration-white/25 hover:text-ember">
-                  Past events archive →
-                </Link>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href="/tournaments#champion" className="btn btn-primary !py-2 !text-[11px]">
+                    The winning run
+                  </Link>
+                  <Link href="/tournaments#hall" className="btn btn-ghost !py-2 !text-[11px]">
+                    Hall of Fame
+                  </Link>
+                </div>
               </div>
             </Reveal>
           </div>
         </div>
-      </section>
-
-      {/* SHOP + DROP */}
-      <section className="container-x section" id="shop">
-        <Reveal>
-          <SectionHead
-            kicker="Shop · Limited drops"
-            title="Wear the vault."
-            copy="Small runs, numbered pieces, no restocks. Members get the drop alert 12 hours early."
-            action={<Link href="/shop" className="btn btn-ghost">Enter shop →</Link>}
-          />
-        </Reveal>
-
-        <Reveal>
-          <div className="mb-4 flex flex-col gap-4 rounded-2xl border border-flare/25 bg-gradient-to-r from-flare/[0.09] via-transparent to-ember/[0.07] p-4 md:flex-row md:items-center md:justify-between md:p-5">
-            <div>
-              <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-flare">
-                <span className="ticker-dot h-1.5 w-1.5 rounded-full bg-ember" /> Drop live · {drop.title}
-              </p>
-              <p className="mt-1.5 text-sm text-mist">{drop.note}</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <Countdown target={drop.ends} compact />
-              <Link href="/shop#drops" className="btn btn-primary !py-2.5 !text-[11px]">View drop</Link>
-            </div>
-          </div>
-        </Reveal>
-
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {state.merch.slice(0, 4).map((item, index) => (
-            <Reveal key={item.id} delay={index * 60}>
-              <MerchCard item={item} />
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
-          Prices in Naira · {state.merch.length} pieces in the vault
-        </p>
       </section>
 
       {/* COMMUNITY */}
@@ -363,9 +300,9 @@ export default function HomePage() {
         <Reveal>
           <SectionHead
             kicker="Community"
-            title="The people who actually run this"
-            copy="XP for showing up, voting, submitting art and winning events. The board resets every season."
-            action={<Link href="/community" className="btn btn-ghost">Community hub →</Link>}
+            title="XP for everything you actually do"
+            copy="Voting, posting, check-ins, art, tickets and tournament wins all count. Badges unlock as the number climbs."
+            action={<Link href="/community#xp" className="btn btn-ghost">My vault record →</Link>}
           />
         </Reveal>
 
@@ -374,12 +311,13 @@ export default function HomePage() {
             <div className="card h-full p-5">
               <div className="flex items-center justify-between">
                 <p className="label-mono">Season 04 leaderboard</p>
-                <Link href="/community#leaderboard" className="font-mono text-[9px] uppercase tracking-widest text-cream hover:text-ember">Full board</Link>
+                <Link href="/community#leaderboard" className="font-mono text-[9px] uppercase tracking-widest text-cream hover:text-ember">
+                  Full board
+                </Link>
               </div>
               <div className="mt-3 space-y-1.5">
                 {topFive.map((entry, index) => {
-                  const member = state.member;
-                  const isMe = member?.handle === entry.handle;
+                  const isMe = state.member?.handle === entry.handle;
                   return (
                     <div
                       key={entry.id}
@@ -390,11 +328,11 @@ export default function HomePage() {
                       <span className={`w-5 font-mono text-[10px] tabular-nums ${index === 0 ? "text-flare" : "text-mist"}`}>
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-ember/60 to-sakura/40 text-[10px] font-extrabold">
-                        {entry.name.slice(0, 2).toUpperCase()}
-                      </span>
+                      <ExecAvatar name={entry.name} accent="#ff4d2e" size="h-8 w-8" rounded="rounded-lg" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12px] font-bold">{entry.name} {isMe && <span className="text-ember">· you</span>}</p>
+                        <p className="truncate text-[12px] font-bold">
+                          {entry.name} {isMe && <span className="text-ember">· you</span>}
+                        </p>
                         <p className="truncate font-mono text-[9px] uppercase tracking-widest text-mist">{entry.fandom}</p>
                       </div>
                       <div className="text-right">
@@ -414,52 +352,33 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FANART */}
+      {/* VAULT WALLS */}
       <section className="container-x section" id="fanart">
         <Reveal>
           <SectionHead
-            kicker="Fanart & memes"
-            title="The vault walls"
-            copy="Every piece reviewed by an exec. Likes count toward the creator leaderboard."
-            action={<Link href="/community#fanart" className="btn btn-ghost">Open gallery →</Link>}
+            kicker="Vault walls · JARTS series"
+            title="Art from the community"
+            copy="Slimjoe's pieces hang here with credit. Click one to see it full size, drop a like or leave a comment."
+            action={<Link href="/community#fanart" className="btn btn-ghost">Open the wall →</Link>}
           />
         </Reveal>
-        <FanArtGallery limit={3} />
+        <FanArtGallery limit={4} />
       </section>
 
-      {/* FICTION HUB */}
-      <section className="container-x section" id="fiction">
+      {/* ROOMS */}
+      <section className="container-x section pt-0">
         <Reveal>
           <SectionHead
-            kicker="Fiction hub"
+            kicker="Community rooms"
             title="Pick your universe."
-            copy="Anime, manga, movies, games and comics — separate rooms, one vault. Join a fandom group to get its threads in your feed."
-            action={<Link href="/fiction" className="btn btn-ghost">Browse hub →</Link>}
+            copy="Thirteen rooms, one per fandom, plus manga and manhwa. Join a room and its chat is yours."
+            action={<Link href="/fiction" className="btn btn-ghost">Browse the hub →</Link>}
           />
         </Reveal>
-
-        <Reveal>
-          <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setFictionTab(category)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] transition ${
-                  fictionTab === category
-                    ? "border-ember bg-ember/15 text-cream"
-                    : "border-white/12 text-mist hover:border-white/25 hover:text-cream"
-                }`}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </Reveal>
-
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {fandomGrid.slice(0, 4).map((group, index) => (
-            <Reveal key={group.id} delay={index * 60}>
-              <Link href="/fiction" className="card card-hover group block h-full p-4">
+          {state.fandoms.slice(0, 8).map((group, index) => (
+            <Reveal key={group.id} delay={index * 50}>
+              <Link href="/community#rooms" className="card card-hover group block h-full p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[8px] uppercase tracking-[0.18em]" style={{ color: group.accent }}>
                     {group.category}
@@ -470,93 +389,100 @@ export default function HomePage() {
                 <p className="mt-1.5 text-[11px] leading-relaxed text-mist">{group.blurb}</p>
                 <div className="mt-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-mist">
                   <span>{group.members.toLocaleString()} members</span>
-                  <span className="text-cream transition group-hover:text-ember">Join →</span>
+                  <span className="text-cream transition group-hover:text-ember">Open →</span>
                 </div>
               </Link>
             </Reveal>
           ))}
         </div>
-
-        <div className="mt-6 grid gap-3 md:grid-cols-3">
-          {state.recs.slice(0, 3).map((rec, index) => (
-            <Reveal key={rec.id} delay={index * 60}>
-              <div className="flex h-full items-start gap-3 rounded-xl border border-white/8 bg-white/[0.02] p-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-flare/30 bg-flare/10 font-mono text-[11px] font-bold text-flare">
-                  {rec.rating}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-bold">{rec.title}</p>
-                  <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-mist">{rec.type} · {rec.fandom}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-mist">{rec.note}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
-      {/* EXEC */}
-      <section className="container-x section" id="exec">
+      {/* SHOP COMING SOON */}
+      <section className="container-x section pt-0" id="shop">
+        <Reveal>
+          <div className="on-dark relative overflow-hidden rounded-3xl border border-white/12 bg-[#0a0a10] p-6 md:p-10">
+            <div className="absolute inset-0 animate-pulseGlow bg-[radial-gradient(circle_at_80%_10%,rgba(255,77,46,0.22),transparent_55%)]" />
+            <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+              <div className="flex items-start gap-4">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-flare/30 bg-flare/[0.08]">
+                  <VaultMark className="h-8 w-8 animate-pulseGlow text-flare" />
+                </span>
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-flare">Merch market</p>
+                  <h2 className="mt-1.5 text-2xl font-extrabold md:text-3xl">Opens after Doomsday.</h2>
+                  <p className="mt-1.5 max-w-md text-sm leading-relaxed text-mist">
+                    Six numbered pieces, made in Benin. The shop is locked until the screening, and
+                    members get the link twelve hours early.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-3 font-mono text-[9px] uppercase tracking-[0.16em] text-mist">
+                  <span className="rounded-full border border-white/15 px-2.5 py-1">Hoodies</span>
+                  <span className="rounded-full border border-white/15 px-2.5 py-1">Tees</span>
+                  <span className="rounded-full border border-white/15 px-2.5 py-1">Prints</span>
+                </div>
+                <Link href="/shop" className="btn btn-primary">
+                  Get the drop alert
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* EXECS */}
+      <section className="container-x section pt-0" id="exec">
         <Reveal>
           <SectionHead
             kicker="Exec team"
             title="The ones keeping the vault open"
-            copy="Small team, loud group chat. Every exec can publish posts, run polls and edit the counters."
+            copy="Small team, loud group chat. Every exec can publish, run polls and edit the counters."
             action={<Link href="/exec" className="btn btn-ghost">Meet the execs →</Link>}
           />
         </Reveal>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
           {state.execs.map((exec, index) => (
-            <Reveal key={exec.id} delay={index * 50}>
+            <Reveal key={exec.id} delay={index * 40}>
               <Link href="/exec" className="card card-hover group block h-full p-4 text-center">
-                <span
-                  className="mx-auto grid h-14 w-14 place-items-center rounded-2xl text-base font-extrabold"
-                  style={{ background: `linear-gradient(140deg, ${exec.accent}77, rgba(255,255,255,0.05))` }}
-                >
-                  {exec.name.split(" ").map((part) => part[0]).join("")}
+                <span className="mx-auto block w-fit">
+                  <ExecAvatar name={exec.name} src={exec.avatar} accent={exec.accent} />
                 </span>
                 <p className="mt-2.5 text-[12px] font-bold leading-tight">{exec.name}</p>
-                <p className="mt-1 font-mono text-[8px] uppercase leading-relaxed tracking-[0.1em] text-mist">{exec.role}</p>
+                <p className="mt-1 font-mono text-[8px] uppercase leading-relaxed tracking-[0.1em] text-mist">
+                  {exec.role}
+                </p>
               </Link>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* UPCOMING */}
-      <section className="container-x section">
-        <Reveal>
-          <SectionHead
-            kicker="On the calendar"
-            title="Next three things"
-            copy="Screening, park meetup, and the live Friday Challenge. RSVP takes ten seconds."
-            action={<Link href="/events" className="btn btn-ghost">All events →</Link>}
-          />
-        </Reveal>
-        <div className="grid gap-4 md:grid-cols-3">
-          {state.events.filter((event) => event.kind === "upcoming").slice(0, 3).map((event, index) => (
-            <Reveal key={event.id} delay={index * 70}>
-              <EventCard event={event} />
-            </Reveal>
-          ))}
+      {/* FOLLOW */}
+      <section className="container-x pb-8">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/12 bg-white/[0.03] p-5 md:flex-row md:items-center md:p-7">
+          <div>
+            <p className="label-mono">Follow the vault</p>
+            <p className="mt-1 text-lg font-extrabold">The screenings sell out on Instagram first.</p>
+            <p className="mt-1 text-xs text-mist">Instagram, TikTok, X and the WhatsApp channel.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {socials.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-ghost !py-2 !text-[11px]"
+              >
+                {social.label}
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
       <NewsletterBand />
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: "Otaku Vault",
-            url: "https://otakuvault.club",
-            logo: "/img/hero.jpg",
-            sameAs: [site.instagram, site.x],
-          }),
-        }}
-      />
     </>
   );
 }

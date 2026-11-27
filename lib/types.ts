@@ -34,6 +34,18 @@ export type BracketMatch = {
   winner?: "a" | "b";
 };
 
+export type Tournament = {
+  id: string;
+  name: string;
+  edition: string;
+  champion: string;
+  runnerUp: string;
+  prize: string;
+  banner: string;
+  bracketImage?: string;
+  note: string;
+};
+
 export type HallEntry = {
   id: string;
   year: string;
@@ -57,7 +69,66 @@ export type EventItem = {
   attendance?: number;
   featured?: boolean;
   tags: string[];
+  ticketPrice?: number;
 };
+
+export type Ticket = {
+  id: string;
+  code: string;
+  eventId: string;
+  name: string;
+  email: string;
+  phone: string;
+  quantity: number;
+  amount: number;
+  reference: string;
+  status: "awaiting-payment" | "confirmed";
+  createdAt: string;
+};
+
+export type FeedItem = {
+  id: string;
+  title: string;
+  summary: string;
+  source: string;
+  url?: string;
+  image?: string;
+  author: string;
+  publishedAt: string;
+  likes: number;
+  tag: string;
+  live?: boolean;
+};
+
+export type ChatMessage = {
+  id: string;
+  roomId: string;
+  author: string;
+  handle: string;
+  body: string;
+  createdAt: string;
+};
+
+export type Award = {
+  id: string;
+  memberId: string;
+  action: XpAction;
+  amount: number;
+  at: string;
+};
+
+export type XpAction =
+  | "checkin"
+  | "time"
+  | "vote"
+  | "like"
+  | "comment"
+  | "art"
+  | "ticket"
+  | "forum"
+  | "challenge"
+  | "tournament"
+  | "whatsapp";
 
 export type MerchItem = {
   id: string;
@@ -109,6 +180,7 @@ export type FanArt = {
   likes: number;
   status: "pending" | "approved";
   kind: "Fanart" | "Meme";
+  credit?: string;
 };
 
 export type FandomGroup = {
@@ -138,6 +210,7 @@ export type Exec = {
   blurb: string;
   handle: string;
   accent: string;
+  avatar?: string;
 };
 
 export type Comment = {
@@ -167,8 +240,12 @@ export type VaultState = {
   posts: Post[];
   polls: Poll[];
   bracket: BracketMatch[];
+  tournament: Tournament;
   hall: HallEntry[];
   events: EventItem[];
+  tickets: Ticket[];
+  feed: FeedItem[];
+  chat: ChatMessage[];
   merch: MerchItem[];
   drops: Drop[];
   leaderboard: LeaderEntry[];
@@ -185,5 +262,12 @@ export type VaultState = {
   votedMatches: string[];
   likedPosts: string[];
   likedArt: string[];
+  likedFeed: string[];
   challengeGuess: string | null;
+  awards: Award[];
+  badges: string[];
+  whatsappCodes: string[];
+  checkinDate: string | null;
+  sessionSeconds: number;
+  timeAwards: number;
 };

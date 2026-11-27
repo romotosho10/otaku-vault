@@ -13,7 +13,7 @@ const quickLinks = [
   { href: "/", label: "Home", icon: "M3 10.5 12 3l9 7.5V21H3z" },
   { href: "/events", label: "Events", icon: "M4 5h16v16H4zM8 3v4M16 3v4M4 10h16" },
   { href: "/shop", label: "Shop", icon: "M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0" },
-  { href: "/news", label: "Blog", icon: "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" },
+  { href: "/feed", label: "Feed", icon: "M4 5h16M4 12h10M4 19h16" },
 ];
 
 const exploreLinks = [
@@ -450,7 +450,7 @@ function MobileTabs({ onOpen }: { onOpen: () => void }) {
     { href: "/", label: "Home", icon: "M3 10.5 12 3l9 7.5V21H3z" },
     { href: "/community", label: "Community", icon: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 21c0-3 3-5 6-5s6 2 6 5M14 21c0-2 2-4 5-4s3 1 3 3" },
     { href: "/shop", label: "Shop", icon: "M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0" },
-    { href: "/news", label: "News", icon: "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" },
+    { href: "/feed", label: "Feed", icon: "M4 5h16M4 12h10M4 19h16" },
   ];
 
   return (
