@@ -31,12 +31,11 @@ const communityLinks = [
   { href: "/community#fanart", label: "Fanart & Memes" },
   { href: "/community#challenge", label: "Friday Challenge" },
   { href: "/exec", label: "Exec Team" },
-  { href: "/admin", label: "Admin Console" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { state, admin } = useVault();
+  const { state } = useVault();
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
@@ -128,7 +127,7 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {drawer && <Drawer onClose={() => setDrawer(false)} onJoin={() => setJoinOpen(true)} admin={admin} />}
+      {drawer && <Drawer onClose={() => setDrawer(false)} onJoin={() => setJoinOpen(true)} />}
       {search && <SearchOverlay onClose={() => setSearch(false)} />}
       <JoinModal open={joinOpen} onClose={() => setJoinOpen(false)} />
       <MobileTabs onOpen={() => setDrawer(true)} />
@@ -136,7 +135,7 @@ export function SiteHeader() {
   );
 }
 
-function Drawer({ onClose, onJoin, admin }: { onClose: () => void; onJoin: () => void; admin: boolean }) {
+function Drawer({ onClose, onJoin }: { onClose: () => void; onJoin: () => void }) {
   const { state, leave } = useVault();
   const currentPath = usePathname();
 
@@ -212,9 +211,6 @@ function Drawer({ onClose, onJoin, admin }: { onClose: () => void; onJoin: () =>
             <a href={site.whatsapp} target="_blank" rel="noreferrer" className="btn btn-whatsapp flex-1 !py-2 !text-[11px]">
               <WhatsAppIcon /> WhatsApp
             </a>
-            <Link href={admin ? "/admin" : "/admin"} onClick={onClose} className="btn btn-ghost !py-2 !text-[11px]">
-              Exec console
-            </Link>
           </div>
           <p className="mt-4 px-1 font-mono text-[9px] uppercase tracking-[0.22em] text-mist/50">
             {site.tagline} · Benin City, Edo
@@ -333,7 +329,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
                   {group.category}
                 </p>
                 <p className="mt-1.5 text-sm font-bold">{group.name}</p>
-                <p className="mt-1 text-[11px] text-mist">{group.members.toLocaleString()} members</p>
+                <p className="mt-1 text-[11px] text-mist">{group.category} room</p>
               </button>
             ))}
           </div>
@@ -357,7 +353,7 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
             </ResultGroup>
             <ResultGroup label="Fandoms">
               {results.fandoms.map((group) => (
-                <SearchRow key={group.id} href="/fiction" onClick={onClose} meta={`${group.members.toLocaleString()} members`} title={group.name} />
+                <SearchRow key={group.id} href="/fiction" onClick={onClose} meta={`${group.category} room`} title={group.name} />
               ))}
             </ResultGroup>
             <ResultGroup label="Recommendations">

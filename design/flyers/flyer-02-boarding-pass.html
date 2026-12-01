@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doomsday watch event — flyer 02 (Event pass)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--STYLE-->
+</head>
+<body class="f2">
+<div class="stage">
+  <div class="strip">
+    <b>Event pass</b><i></i><span>18.12.26</span><i></i><span>Filmhouse Benin</span><i></i><span class="hi">&#8358;7,000 per seat</span><i></i><span>Otaku Vault &times; Filmhouse</span>
+  </div>
+
+  <div class="pass">
+    <div class="phead">
+      <div class="lockup">
+        <div class="plate plate-ov">
+          <span class="ovmark sm"><img src="assets/otaku-vault.webp" alt="Otaku Vault"></span>
+          <span class="pmeta"><small>Host</small><b>Otaku Vault</b></span>
+        </div>
+        <div class="plate plate-fh">
+          <img class="fhmark" src="assets/filmhouse.png" alt="Filmhouse Cinemas">
+          <span class="pmeta"><small>Venue</small><b>Benin City</b></span>
+        </div>
+      </div>
+      <div class="phead-right">
+        <strong>Official event pass</strong>
+        No. OV&ndash;DM&ndash;2026
+      </div>
+    </div>
+
+    <div class="pbody">
+      <div class="pleft">
+        <div>
+          <span class="admit"><i style="width:6px;height:6px;border-radius:50%;background:#ffb347;display:inline-block"></i>Admit one &middot; 18.12.26</span>
+          <p class="presents">Marvel Studios &middot; Avengers</p>
+          <h1 class="ptitle">DOOMSDAY</h1>
+          <p class="psub">A private IMAX screening hosted by Otaku Vault at Filmhouse Benin. Cosplay welcome, spoilers embargoed until 11 PM.</p>
+        </div>
+
+        <div class="pgrid">
+          <div><p class="k">Date</p><p class="v">Thu 18 Dec 2026</p></div>
+          <div><p class="k">Venue</p><p class="v">Filmhouse, Benin</p></div>
+          <div><p class="k">Doors</p><p class="v">5:30 PM</p></div>
+          <div><p class="k">Screening</p><p class="v">6:00 PM &middot; IMAX</p></div>
+        </div>
+      </div>
+
+      <div class="pposter"><img src="assets/doomsday.webp" alt="Avengers: Doomsday poster"></div>
+
+      <div class="pprice">
+        <b>&#8358;7,000</b>
+        <span>Per seat &middot; card or transfer</span>
+      </div>
+    </div>
+
+    <div class="stub">
+      <div>
+        <p class="slabel">Pass code</p>
+        <div class="qr" data-code="OV-DOOM-18DEC"></div>
+        <p class="code">OV-DOOM-18DEC</p>
+      </div>
+
+      <div class="stub-price">
+        <p class="slabel">Door price</p>
+        <p class="big">&#8358;7,000</p>
+        <p class="dim">Per seat &middot; card or transfer</p>
+      </div>
+
+      <div class="stub-foot">
+        <span>Doors 5:30 PM</span>
+        <span>Show this pass at the door</span>
+        <span>otakuvault.club/events</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+<script>
+  document.querySelectorAll(".qr").forEach(function (el) {
+    var code = el.getAttribute("data-code") || "OV";
+    var s = 0;
+    for (var i = 0; i < code.length; i += 1) s = (s * 31 + code.charCodeAt(i)) >>> 0;
+    var grid = document.createElement("div");
+    grid.className = "qr-grid";
+    for (var n = 0; n < 121; n += 1) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      var cell = document.createElement("i");
+      if ((s >>> 20) & 1) cell.className = "on";
+      grid.appendChild(cell);
+    }
+    el.appendChild(grid);
+  });
+</script>
+</body>
+</html>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Reveal, SectionHead } from "@/components/ui";
 import { useVault } from "@/lib/store";
 
@@ -31,7 +30,6 @@ export default function FictionPage() {
           </p>
           <div className="mt-6 flex flex-wrap gap-4 font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
             <span>{state.fandoms.length} fandom groups</span>
-            <span>· {state.fandoms.reduce((sum, group) => sum + group.members, 0).toLocaleString()} combined members</span>
             <span>· {state.recs.length} recs</span>
           </div>
         </div>
@@ -73,7 +71,7 @@ export default function FictionPage() {
                 <h3 className="mt-2 text-sm font-extrabold">{group.name}</h3>
                 <p className="mt-1.5 flex-1 text-[11px] leading-relaxed text-mist">{group.blurb}</p>
                 <div className="mt-3 flex items-center justify-between font-mono text-[8px] uppercase tracking-widest text-mist">
-                  <span>{group.members.toLocaleString()} members</span>
+                  <span>Open room</span>
                   <span>{group.threads} threads</span>
                 </div>
                 <button
@@ -183,9 +181,8 @@ export default function FictionPage() {
           <div>
             <p className="label-mono">For fandom leads</p>
             <p className="mt-1 text-lg font-extrabold">Publish recs and room updates.</p>
-            <p className="mt-1 text-xs text-mist">The exec console handles fandom content, challenge answers and event copy.</p>
+            <p className="mt-1 text-xs text-mist">The exec team handles fandom content, challenge answers and event copy.</p>
           </div>
-          <Link href="/admin" className="btn btn-ghost">Open console</Link>
         </div>
       </section>
     </>

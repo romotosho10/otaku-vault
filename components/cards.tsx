@@ -106,7 +106,7 @@ export function EventCard({ event }: { event: EventItem }) {
         <p className="mt-1 text-[11px] text-mist">{event.venue}, {event.city}</p>
         <div className="mt-3 flex items-center justify-between">
           <span className="font-mono text-[9px] uppercase tracking-widest text-mist">
-            {event.kind === "past" ? `${(event.attendance ?? count).toLocaleString()} attended` : `${count.toLocaleString()} / ${event.capacity} RSVP`}
+            {event.kind === "past" ? `${(event.attendance ?? count).toLocaleString()} attended` : "RSVP open"}
           </span>
           <Link href={event.kind === "past" ? "/events#archive" : "/events#doomsday"} className="font-mono text-[9px] uppercase tracking-widest text-cream transition hover:text-ember">
             {event.kind === "past" ? "Recap →" : "RSVP →"}

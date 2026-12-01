@@ -42,3 +42,6 @@ yarn-error.log*
 
 # chat attachments
 .cloud-attachments
+
+# review screenshots
+/review/

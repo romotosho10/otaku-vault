@@ -4,12 +4,18 @@ export const site = {
   city: "Benin City",
   state: "Edo State",
   country: "Nigeria",
-  whatsapp: "https://chat.whatsapp.com/LxwxMEvgEVO1LkvpDse2cu?s=cl&p=a&iam=2",
+  whatsapp: "https://whatsapp.com/channel/0029Vb8i2e70AgWIG8i0jT1g",
   instagram: "https://www.instagram.com/otaku_vaultofficial",
-  tiktok: "https://www.tiktok.com/@otaku_vaultofficial",
-  x: "https://x.com/otaku_vaultofficial",
+  tiktok: "https://vm.tiktok.com/ZS9PuDhLHjCBN-UkvDe/",
+  x: "https://x.com/Otaku_vault",
   email: "hello@otakuvault.club",
   adminPasscode: "vault2026",
+  /**
+   * Exec console allowlist. Only these addresses can open /admin.
+   * Add the founder-approved emails here; the console stays hidden from every
+   * visitor whose address is not on this list.
+   */
+  execEmails: [] as string[],
   nav: [
     { href: "/feed", label: "Feed" },
     { href: "/events", label: "Events" },
@@ -27,7 +33,7 @@ export const site = {
  * account before sending the site to members — every booking shows these values.
  */
 export const ticketDesk = {
-  price: 6500,
+  price: 7000,
   currency: "NGN",
   bank: {
     bankName: "Moniepoint MFB",
@@ -35,14 +41,20 @@ export const ticketDesk = {
     accountNumber: "0000000000",
     verified: false,
   },
-  supportWhatsapp: "https://chat.whatsapp.com/LxwxMEvgEVO1LkvpDse2cu?s=cl&p=a&iam=2",
+  supportWhatsapp: "https://whatsapp.com/channel/0029Vb8i2e70AgWIG8i0jT1g",
   paymentWindow: "24 hours",
 };
 
+/** The two brands running the Doomsday screening. Shown on the virtual ticket. */
+export const partners = [
+  { name: "Otaku Vault", role: "Host", logo: "/img/brand-logo.webp", plate: "light", wide: false },
+  { name: "Filmhouse", role: "Venue partner", logo: "/img/filmhouse-logo.png", plate: "dark", wide: true },
+];
+
 export const socials = [
   { label: "Instagram", handle: "@otaku_vaultofficial", href: site.instagram },
-  { label: "TikTok", handle: "@otaku_vaultofficial", href: site.tiktok },
-  { label: "X", handle: "@otaku_vaultofficial", href: site.x },
+  { label: "TikTok", handle: "@otaku_vault", href: site.tiktok },
+  { label: "X", handle: "@Otaku_vault", href: site.x },
   { label: "WhatsApp", handle: "Channel", href: site.whatsapp },
 ];
 

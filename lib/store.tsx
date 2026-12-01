@@ -10,6 +10,8 @@ import React, {
   useState,
 } from "react";
 import { ADMIN_PASSCODE, STORAGE_KEY, seed } from "./seed";
+import { isChallengeDay } from "./schedule";
+import { site } from "./site";
 import { BADGES, TIME_AWARD_CAP, TIME_AWARD_SECONDS, XP } from "./xp";
 import type {
   Comment,
@@ -52,7 +54,7 @@ type VaultApi = {
   likeArt: (id: string) => void;
   submitArt: (input: ArtInput) => void;
   guessChallenge: (answer: string) => boolean;
-  adminLogin: (passcode: string) => boolean;
+  adminLogin: (input: { email: string; passcode: string }) => boolean;
   adminLogout: () => void;
   adminAddPoll: (input: { title: string; note: string; options: string[] }) => void;
   adminResetPoll: (pollId: string) => void;
@@ -76,6 +78,7 @@ type VaultApi = {
   adminClearRsvps: () => void;
   resetAll: () => void;
   bookTicket: (input: { eventId: string; name: string; email: string; phone: string; quantity: number }) => Ticket | null;
+  syncTicket: (id: string, patch: { reference: string; code: string }) => void;
   confirmTicket: (id: string) => void;
   likeFeed: (id: string) => void;
   addChat: (roomId: string, body: string) => boolean;
@@ -433,6 +436,10 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   const guessChallenge = useCallback(
     (answer: string) => {
+      if (!isChallengeDay()) {
+        toast("Guess The Character only runs on Fridays.", "warn");
+        return false;
+      }
       if (state.challengeGuess) {
         toast("You already played this week's challenge.", "warn");
         return false;
@@ -446,11 +453,21 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
           entries: current.challenge.entries + 1,
         },
       }));
-      if (correct) awardXp("challenge");
-      toast(correct ? "Correct. +1,200 XP and a new badge." : "Locked in. Reveal drops Friday 8PM.", correct ? "ok" : "info");
+      /* Every attempt banks XP; a correct guess pays the full prize. */
+      awardXp(correct ? "challenge" : "challengeTry");
+      if (!state.member) {
+        toast("Guess locked in. Join the vault to bank your XP.", "info");
+        return correct;
+      }
+      toast(
+        correct
+          ? "Correct. +1,200 XP and a new badge."
+          : "Locked in. +150 XP for the attempt · answer reveals Friday 8PM.",
+        correct ? "ok" : "info",
+      );
       return correct;
     },
-    [awardXp, patchState, state.challenge.answer, state.challengeGuess, toast],
+    [awardXp, patchState, state.challenge.answer, state.challengeGuess, state.member, toast],
   );
 
   const bookTicket = useCallback(
@@ -460,7 +477,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
       const event = state.events.find((item) => item.id === input.eventId);
-      const price = event?.ticketPrice ?? 6500;
+      const price = event?.ticketPrice ?? 7000;
       const quantity = Math.max(1, Math.min(10, Math.round(input.quantity) || 1));
       const ticket: Ticket = {
         id: uid(),
@@ -477,10 +494,23 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       };
       patchState((current) => ({ ...current, tickets: [ticket, ...current.tickets] }));
       if (state.member) awardXp("ticket");
-      toast(`Seat reserved. Transfer ₦${ticket.amount.toLocaleString("en-NG")} with reference ${ticket.reference}.`);
+      toast(`Seat reserved. Complete payment to confirm your pass.`);
       return ticket;
     },
     [awardXp, patchState, state.events, state.member, toast],
+  );
+
+  /* The server owns the payment reference; adopt it once checkout opens. */
+  const syncTicket = useCallback(
+    (id: string, patch: { reference: string; code: string }) => {
+      patchState((current) => ({
+        ...current,
+        tickets: current.tickets.map((ticket) =>
+          ticket.id === id ? { ...ticket, reference: patch.reference, code: patch.code } : ticket,
+        ),
+      }));
+    },
+    [patchState],
   );
 
   const confirmTicket = useCallback(
@@ -574,7 +604,12 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   }, [awardXp, patchState, state.checkinDate, toast]);
 
   const adminLogin = useCallback(
-    (passcode: string) => {
+    ({ email, passcode }: { email: string; passcode: string }) => {
+      const allowed = site.execEmails.map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+      if (allowed.length > 0 && !allowed.includes(email.trim().toLowerCase())) {
+        toast("That email is not on the exec list.", "warn");
+        return false;
+      }
       if (passcode.trim() === ADMIN_PASSCODE) {
         setAdmin(true);
         toast("Exec console unlocked.");
@@ -938,6 +973,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       adminClearRsvps,
       resetAll,
       bookTicket,
+      syncTicket,
       confirmTicket,
       likeFeed,
       addChat,
@@ -989,6 +1025,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       adminClearRsvps,
       resetAll,
       bookTicket,
+      syncTicket,
       confirmTicket,
       likeFeed,
       addChat,

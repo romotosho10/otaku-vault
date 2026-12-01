@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { formatDate, formatTime, useVault } from "@/lib/store";
 import type { EventItem } from "@/lib/types";
-import { ProgressBar } from "./ui";
 
 export function RsvpForm({ event }: { event: EventItem }) {
   const { rsvp, rsvpCount } = useVault();
@@ -12,7 +11,6 @@ export function RsvpForm({ event }: { event: EventItem }) {
   const [guests, setGuests] = useState(1);
   const [done, setDone] = useState(false);
   const count = rsvpCount(event.id);
-  const pct = Math.min(100, Math.round((count / Math.max(event.capacity, 1)) * 100));
 
   const submit = (submitEvent: React.FormEvent) => {
     submitEvent.preventDefault();
@@ -56,25 +54,12 @@ export function RsvpForm({ event }: { event: EventItem }) {
 
         <p className="mt-3 text-xs leading-relaxed text-mist">{event.blurb}</p>
 
-        <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-white/10 bg-black/25 p-3">
+        <div className="mt-5 flex items-center justify-between rounded-xl border border-white/10 bg-black/25 p-3">
           <div>
             <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Attending</p>
             <p className="mt-1 text-lg font-extrabold tabular-nums">{count.toLocaleString()}</p>
           </div>
-          <div>
-            <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Capacity</p>
-            <p className="mt-1 text-lg font-extrabold tabular-nums">{event.capacity}</p>
-          </div>
-          <div>
-            <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Seats left</p>
-            <p className="mt-1 text-lg font-extrabold tabular-nums text-flare">
-              {Math.max(0, event.capacity - count)}
-            </p>
-          </div>
-        </div>
-        <div className="mt-3">
-          <ProgressBar value={count} max={event.capacity} />
-          <p className="mt-1.5 text-right font-mono text-[9px] uppercase tracking-widest text-mist">{pct}% full</p>
+          <p className="font-mono text-[9px] uppercase tracking-widest text-mist">RSVP open</p>
         </div>
 
         {done ? (

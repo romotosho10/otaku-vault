@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { ExecAvatar } from "@/components/exec-avatar";
 import { Reveal, SectionHead } from "@/components/ui";
 import { site, socials } from "@/lib/site";
@@ -23,8 +22,7 @@ export default function ExecPage() {
             keeps this thing online. Every one of them can publish and update the site.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/admin" className="btn btn-primary">Open exec console</Link>
-            <a href={`mailto:${site.email}`} className="btn btn-ghost">{site.email}</a>
+            <a href={`mailto:${site.email}`} className="btn btn-primary">{site.email}</a>
           </div>
         </div>
       </header>
@@ -84,10 +82,10 @@ export default function ExecPage() {
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ember/25 bg-ember/[0.06] p-5">
             <div>
-              <p className="text-sm font-bold">Passcode supplied by the founder.</p>
-              <p className="mt-1 text-[11px] text-mist">Default demo passcode: <span className="font-mono text-flare">vault2026</span> — change it in the code before launch.</p>
+              <p className="text-sm font-bold">Console access is by approval only.</p>
+              <p className="mt-1 text-[11px] text-mist">Each exec signs in with their own approved email and the vault passcode.</p>
             </div>
-            <Link href="/admin" className="btn btn-primary">Enter console</Link>
+            <a href={`mailto:${site.email}`} className="btn btn-primary">Request access</a>
           </div>
         </div>
       </section>

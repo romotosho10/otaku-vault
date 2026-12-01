@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useVault } from "@/lib/store";
 import { site, ticketDesk } from "@/lib/site";
 import type { EventItem, Ticket } from "@/lib/types";
@@ -17,7 +17,7 @@ const steps: { id: Step; label: string; index: string }[] = [
 ];
 
 export function TicketDesk({ event }: { event: EventItem }) {
-  const { bookTicket, confirmTicket, rsvpCount } = useVault();
+  const { bookTicket, syncTicket, confirmTicket, rsvpCount } = useVault();
   const [step, setStep] = useState<Step>("seats");
   const [quantity, setQuantity] = useState(1);
   const [name, setName] = useState("");
@@ -26,6 +26,8 @@ export function TicketDesk({ event }: { event: EventItem }) {
   const [agree, setAgree] = useState(false);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [payNote, setPayNote] = useState<string | null>(null);
 
   const price = event.ticketPrice ?? ticketDesk.price;
   const total = price * quantity;
@@ -62,14 +64,66 @@ export function TicketDesk({ event }: { event: EventItem }) {
     }
   };
 
-  const submitDetails = (formEvent: React.FormEvent) => {
+  const submitDetails = async (formEvent: React.FormEvent) => {
     formEvent.preventDefault();
     if (!agree) return;
     const created = bookTicket({ eventId: event.id, name, email, phone, quantity });
     if (!created) return;
     setTicket(created);
+    setCheckoutUrl(null);
+    setPayNote(null);
     setStep("pay");
+
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: event.id, name, email, phone, quantity }),
+      });
+      const data = (await response.json()) as {
+        checkoutUrl?: string;
+        error?: string;
+        reference?: string;
+        code?: string;
+      };
+      if (response.ok && data.checkoutUrl) {
+        setCheckoutUrl(data.checkoutUrl);
+        // The server minted the reference Monnify knows about, so adopt it.
+        if (data.reference && data.code) {
+          syncTicket(created.id, { reference: data.reference, code: data.code });
+          setTicket({ ...created, reference: data.reference, code: data.code });
+        }
+      } else {
+        setPayNote(data.error ?? "Online checkout is unavailable right now.");
+      }
+    } catch {
+      setPayNote("Online checkout is unavailable right now. Use the transfer details below.");
+    }
   };
+
+  // While checkout is open, poll the order so the pass confirms on its own.
+  useEffect(() => {
+    if (step !== "pay" || !ticket) return;
+    const reference = ticket.reference;
+    const ticketId = ticket.id;
+
+    const timer = window.setInterval(async () => {
+      try {
+        const response = await fetch(`/api/orders/${encodeURIComponent(reference)}`);
+        if (!response.ok) return;
+        const data = (await response.json()) as { status?: string };
+        if (data.status === "paid") {
+          confirmTicket(ticketId);
+          setTicket((current) => (current ? { ...current, status: "confirmed" } : current));
+          setStep("pass");
+        }
+      } catch {
+        // Keep polling; the webhook may land first.
+      }
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [step, ticket, confirmTicket]);
 
   const markPaid = () => {
     if (!ticket) return;
@@ -86,8 +140,8 @@ export function TicketDesk({ event }: { event: EventItem }) {
           <p className="mt-1 text-sm font-bold">₦{price.toLocaleString("en-NG")} per seat</p>
         </div>
         <div className="text-right">
-          <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-mist">Seats left</p>
-          <p className="text-lg font-extrabold tabular-nums text-cream">{left}</p>
+          <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-mist">Screening</p>
+          <p className="text-xs font-extrabold text-cream">IMAX · 18 Dec</p>
         </div>
       </div>
 
@@ -241,12 +295,35 @@ export function TicketDesk({ event }: { event: EventItem }) {
 
         {step === "pay" && ticket && (
           <div>
-            <h3 className="text-xl font-extrabold">Transfer ₦{ticket.amount.toLocaleString("en-NG")}</h3>
+            <h3 className="text-xl font-extrabold">Pay ₦{ticket.amount.toLocaleString("en-NG")}</h3>
             <p className="mt-1 text-xs leading-relaxed text-mist">
-              Seats are held for {ticketDesk.paymentWindow}. Use the reference exactly as written so
-              the exec team can match your payment.
+              Seats are held for {ticketDesk.paymentWindow}. Reference{" "}
+              <span className="font-mono text-flare">{ticket.reference}</span> keeps the payment tied
+              to this ticket.
             </p>
 
+            {checkoutUrl ? (
+              <div className="mt-4 rounded-xl border border-emerald-300/30 bg-emerald-400/[0.07] p-4">
+                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-emerald-200">
+                  Secure checkout open
+                </p>
+                <a href={checkoutUrl} className="btn btn-primary mt-2 w-full">
+                  Pay ₦{ticket.amount.toLocaleString("en-NG")} with Monnify
+                </a>
+                <p className="mt-2 text-[10px] leading-relaxed text-mist">
+                  Card or bank transfer on Monnify&apos;s page. This desk updates itself the moment
+                  the payment clears, so you can close the checkout tab and come back.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCheckoutUrl(null)}
+                  className="mt-2 font-mono text-[9px] uppercase tracking-widest text-mist underline decoration-white/25 hover:text-cream"
+                >
+                  Pay by transfer instead
+                </button>
+              </div>
+            ) : (
+              <>
             <dl className="mt-4 divide-y divide-white/8 rounded-xl border border-white/10 bg-black/25">
               {[
                 { label: "Bank", value: ticketDesk.bank.bankName },
@@ -291,6 +368,14 @@ export function TicketDesk({ event }: { event: EventItem }) {
               A transfer takes a moment to clear. The exec team confirms it and your pass becomes
               valid.
             </p>
+              </>
+            )}
+
+            {payNote && (
+              <p className="mt-3 rounded-xl border border-flare/25 bg-flare/[0.06] px-3 py-2 text-[10px] leading-relaxed text-mist">
+                {payNote}
+              </p>
+            )}
           </div>
         )}
 

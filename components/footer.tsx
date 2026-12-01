@@ -95,7 +95,6 @@ export function SiteFooter() {
         <div className="mt-10 flex flex-col gap-3 border-t border-white/8 pt-5 text-[10px] text-mist/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Otaku Vault. Fan-made. Not affiliated with any studio.</p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/admin" className="transition hover:text-cream">Exec console</Link>
             <Link href="/shop" className="transition hover:text-cream">Shop</Link>
             <a href={`mailto:${site.email}`} className="transition hover:text-cream">{site.email}</a>
           </div>

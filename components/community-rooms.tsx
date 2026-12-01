@@ -50,7 +50,7 @@ export function CommunityRooms() {
           <div>
             <p className="text-[13px] font-bold">{room?.name}</p>
             <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-mist">
-              {room?.members.toLocaleString()} members · live room
+              Live room · {room?.category}
             </p>
           </div>
           <span className="chip !text-[8px]">+30 XP per message</span>

@@ -11,6 +11,7 @@ export const XP: Record<XpAction, number> = {
   ticket: 150,
   forum: 30,
   challenge: 1200,
+  challengeTry: 150,
   tournament: 600,
   whatsapp: 40,
 };
@@ -24,7 +25,8 @@ export const XP_LABEL: Record<XpAction, string> = {
   art: "Fanart submitted",
   ticket: "Event ticket booked",
   forum: "Room message",
-  challenge: "Guess the character",
+  challenge: "Guess the character (correct)",
+  challengeTry: "Guess the character (attempt)",
   tournament: "Tournament win",
   whatsapp: "WhatsApp check-in",
 };

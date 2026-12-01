@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Bracket } from "@/components/bracket";
 import { ExecAvatar } from "@/components/exec-avatar";
 import { PollCard } from "@/components/poll-card";
 import { Reveal, SectionHead, StatTile } from "@/components/ui";
@@ -26,8 +25,8 @@ export default function TournamentsPage() {
             Every vote is <span className="text-gradient">on the board.</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist">
-            The Side Character Cup is settled. The Vault Cup is still open. One member, one vote, and
-            every count is audited by the exec team.
+            The Side Character Cup is settled — two 16-entrant brackets, one champion. One member,
+            one vote, and every count is audited by the exec team.
           </p>
           <div className="mt-7 grid max-w-2xl grid-cols-3 gap-3">
             <StatTile label="Poll votes" value={totalVotes} hint="This season" />
@@ -140,13 +139,8 @@ export default function TournamentsPage() {
         <Reveal>
           <SectionHead
             kicker={champion.name}
-            title="The bracket, as it finished"
-            copy="All three rounds are closed. Vote counts are final and every winner advanced on the board."
-            action={
-              <Link href="/admin" className="btn btn-ghost !text-[11px]">
-                Exec controls →
-              </Link>
-            }
+            title="The brackets, as they finished"
+            copy="Two full 16-entrant boards, closed and final. Champion: Kakashi Hatake."
           />
         </Reveal>
         <Reveal>
@@ -159,20 +153,24 @@ export default function TournamentsPage() {
                 {bracketVotes.toLocaleString()} votes cast
               </span>
             </div>
-            <Bracket />
-            {champion.bracketImage && (
-              <div className="mt-4 overflow-hidden rounded-xl border border-white/10">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={champion.bracketImage}
-                  alt="Side Character Cup bracket"
-                  onError={(event) => {
-                    event.currentTarget.parentElement?.style.setProperty("display", "none");
-                  }}
-                  className="w-full object-contain"
-                />
-              </div>
-            )}
+            <div className="grid gap-4">
+              {(champion.bracketImages ?? []).map((src, index) => (
+                <figure key={src} className="overflow-hidden rounded-xl border border-white/10 bg-black">
+                  <a href={src} target="_blank" rel="noreferrer" className="block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Side Character Cup bracket ${index + 1}`}
+                      className="w-full bg-black object-contain"
+                    />
+                  </a>
+                  <figcaption className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
+                    <span>{index === 0 ? "Bracket 1 · final: Vegeta vs Kakashi" : "Bracket 2 · final: Zenitsu vs Gojo"}</span>
+                    <span className="hidden sm:inline">Round 1 &middot; 16 entrants &middot; tap to enlarge</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </Reveal>
       </section>

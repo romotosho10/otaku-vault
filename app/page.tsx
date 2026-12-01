@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Bracket } from "@/components/bracket";
 import { ChallengeCard } from "@/components/challenge-card";
 import { Countdown } from "@/components/countdown";
 import { ExecAvatar } from "@/components/exec-avatar";
@@ -14,10 +13,8 @@ import { formatDate, formatMoney, formatTime, formatWeekday, useVault } from "@/
 import { site, socials, ticketDesk } from "@/lib/site";
 
 export default function HomePage() {
-  const { state, rsvpCount } = useVault();
+  const { state } = useVault();
   const doomsday = state.events.find((event) => event.featured) ?? state.events[0];
-  const seats = rsvpCount(doomsday.id);
-  const left = Math.max(0, doomsday.capacity - seats);
   const topFive = [...state.leaderboard].sort((a, b) => b.xp - a.xp).slice(0, 5);
   const shots = state.fanart.filter((art) => art.status === "approved").slice(0, 3);
 
@@ -82,12 +79,11 @@ export default function HomePage() {
               </Reveal>
 
               <Reveal delay={320}>
-                <div className="mt-10 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="mt-10 grid max-w-lg grid-cols-3 gap-3">
                   {[
-                    { value: 12400, label: "Members" },
                     { value: 13, label: "Fandom rooms" },
                     { value: 1, label: "IMAX screening" },
-                    { value: 6500, label: "Per seat" },
+                    { value: 7000, label: "Per seat" },
                   ].map((stat) => (
                     <div key={stat.label} className="border-l border-white/12 pl-3">
                       <p className="display text-xl md:text-2xl">
@@ -120,24 +116,17 @@ export default function HomePage() {
                   </div>
                   <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-black/35 px-3 py-2.5">
                     <div>
-                      <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Seats booked</p>
+                      <p className="font-mono text-[8px] uppercase tracking-widest text-mist">Per seat</p>
                       <p className="mt-0.5 text-lg font-extrabold tabular-nums">
-                        {seats}
-                        <span className="text-xs font-medium text-mist"> / {doomsday.capacity}</span>
+                        {formatMoney(ticketDesk.price)}
                       </p>
                     </div>
                     <Link href="/events#book" className="btn btn-primary !px-4 !py-2 !text-[11px]">
                       Book
                     </Link>
                   </div>
-                  <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full bg-gradient-to-r from-ember to-flare"
-                      style={{ width: `${Math.min(100, (seats / doomsday.capacity) * 100)}%` }}
-                    />
-                  </div>
                   <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.16em] text-mist">
-                    {left} seats left · {formatMoney(ticketDesk.price)} each
+                    Instant virtual ticket · card or transfer
                   </p>
                 </div>
               </div>
@@ -149,7 +138,7 @@ export default function HomePage() {
       <Marquee
         items={[
           "Doomsday × Filmhouse",
-          "₦6,500 per seat",
+          "₦7,000 per seat",
           "Side Character Cup",
           "Vault walls",
           "Community rooms",
@@ -182,17 +171,16 @@ export default function HomePage() {
                 Avengers: Doomsday <span className="text-gradient">× Filmhouse.</span>
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-mist">
-                One screen, 240 seats, opening night in Benin. Book your seat, transfer the money with
-                the reference we generate, and your virtual ticket is issued on the spot with the vault
-                mark on it.
+                One screen, opening night in Benin. Book your seat, pay the way you like, and your
+                virtual ticket is issued on the spot with the vault mark on it.
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: "Date", value: "18 Dec" },
                   { label: "Time", value: "6:00 PM" },
-                  { label: "Price", value: "₦6,500" },
-                  { label: "Seats left", value: String(left) },
+                  { label: "Price", value: "₦7,000" },
+                  { label: "Screen", value: "IMAX" },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                     <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-mist">{item.label}</p>
@@ -225,7 +213,7 @@ export default function HomePage() {
           />
         </Reveal>
         <div className="grid gap-3 md:grid-cols-2">
-          {state.feed.slice(0, 4).map((item, index) => (
+          {state.feed.slice(0, 6).map((item, index) => (
             <Reveal key={item.id} delay={index * 60}>
               <article className="card flex h-full gap-4 p-4">
                 {item.image && (
@@ -256,7 +244,7 @@ export default function HomePage() {
             <SectionHead
               kicker="Tournaments"
               title="Kakashi took the Side Character Cup."
-              copy="803 to 779 in the final against Zoro. The Vault Cup is still open, and every vote moves the count instantly."
+              copy="Two 16-entrant brackets, one champion. Every board is on the tournaments page, exactly as it finished."
               action={<Link href="/tournaments" className="btn btn-ghost">Full tournament →</Link>}
             />
           </Reveal>
@@ -278,8 +266,17 @@ export default function HomePage() {
                 <p className="mt-1.5 text-xs text-mist">
                   def. {state.tournament.runnerUp} in the grand final.
                 </p>
-                <div className="mt-4">
-                  <Bracket />
+                <div className="mt-4 grid gap-2">
+                  {(state.tournament.bracketImages ?? []).slice(0, 2).map((src) => (
+                    <div key={src} className="overflow-hidden rounded-xl border border-white/10">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt="Side Character Cup bracket"
+                        className="w-full object-contain"
+                      />
+                    </div>
+                  ))}
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link href="/tournaments#champion" className="btn btn-primary !py-2 !text-[11px]">
@@ -405,7 +402,7 @@ export default function HomePage() {
                 <p className="mt-2 text-sm font-extrabold">{group.name}</p>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-mist">{group.blurb}</p>
                 <div className="mt-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-mist">
-                  <span>{group.members.toLocaleString()} members</span>
+                  <span>Live room</span>
                   <span className="text-cream transition group-hover:text-ember">Open →</span>
                 </div>
               </Link>

@@ -272,7 +272,7 @@ export function StatTile({
   suffix,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   hint?: string;
   suffix?: string;
 }) {
@@ -280,7 +280,7 @@ export function StatTile({
     <div className="card px-4 py-4">
       <p className="label-mono">{label}</p>
       <p className="display mt-2 text-2xl text-cream md:text-3xl">
-        <CountUp value={value} suffix={suffix} />
+        {typeof value === "number" ? <CountUp value={value} suffix={suffix} /> : value}
       </p>
       {hint && <p className="mt-1 text-[11px] text-mist">{hint}</p>}
     </div>

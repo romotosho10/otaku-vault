@@ -2,6 +2,7 @@
 
 import type { EventItem, Ticket } from "@/lib/types";
 import { formatDate, formatTime, formatWeekday } from "@/lib/store";
+import { partners } from "@/lib/site";
 import { BrandLogo } from "./logo";
 
 /** Deterministic block pattern so every ticket code draws its own mark. */
@@ -91,6 +92,30 @@ export function VirtualTicket({ ticket, event }: { ticket: Ticket; event?: Event
             Show this at the door
           </p>
         </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-3">
+        <div className="flex items-center gap-2">
+          {partners.map((partner) => (
+            <span
+              key={partner.name}
+              title={`${partner.name} · ${partner.role}`}
+              className={`grid h-8 place-items-center overflow-hidden rounded-md ${
+                partner.wide ? "w-14 px-1.5" : "w-8"
+              } ${partner.plate === "dark" ? "border border-white/20 bg-[#0b0b12]" : "bg-white"}`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={partner.logo}
+                alt={partner.name}
+                className={partner.wide ? "h-3.5 w-auto" : "h-full w-full object-contain p-[3px]"}
+              />
+            </span>
+          ))}
+        </div>
+        <p className="text-right font-mono text-[8px] uppercase tracking-[0.16em] text-mist">
+          Otaku Vault &times; Filmhouse
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3">

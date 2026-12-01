@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { formatDate, formatMoney, useVault } from "@/lib/store";
-import { site } from "@/lib/site";
 
 const tabs = [
   "Overview",
@@ -38,6 +37,7 @@ export default function AdminPage() {
   } = useVault();
 
   const [tab, setTab] = useState<Tab>("Overview");
+  const [email, setEmail] = useState("");
   const [passcode, setPasscode] = useState("");
 
   const doomsday = state.events.find((event) => event.featured) ?? state.events[0];
@@ -73,19 +73,36 @@ export default function AdminPage() {
       <section className="container-x flex min-h-[70vh] items-center justify-center py-16">
         <div className="card relative w-full max-w-md overflow-hidden p-6 md:p-8">
           <div className="orb -right-10 -top-10 h-32 w-32 bg-ember/30" />
-          <span className="kicker">Exec console</span>
-          <h1 className="display mt-3 text-3xl">Staff only.</h1>
+          <span className="kicker">Staff sign-in</span>
+          <h1 className="display mt-3 text-3xl">Exec only.</h1>
           <p className="mt-2 text-xs leading-relaxed text-mist">
-            Passcode-protected control room for polls, RSVP counters, events, merch and the
-            newsroom. Demo passcode: <span className="font-mono text-flare">{site.adminPasscode}</span>
+            This console is limited to the exec accounts the founder has approved. Sign in with
+            your own email and the vault passcode.
           </p>
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              if (adminLogin(passcode)) setPasscode("");
+              if (adminLogin({ email, passcode })) {
+                setEmail("");
+                setPasscode("");
+              }
             }}
             className="mt-5 space-y-3"
           >
+            <div>
+              <label className="label" htmlFor="exec-email">Exec email</label>
+              <input
+                id="exec-email"
+                type="email"
+                className="input"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@otakuvault.club"
+                autoComplete="email"
+                autoFocus
+                required
+              />
+            </div>
             <div>
               <label className="label" htmlFor="passcode">Passcode</label>
               <input
@@ -95,7 +112,8 @@ export default function AdminPage() {
                 value={passcode}
                 onChange={(event) => setPasscode(event.target.value)}
                 placeholder="••••••••"
-                autoFocus
+                autoComplete="current-password"
+                required
               />
             </div>
             <button type="submit" className="btn btn-primary w-full">Unlock console</button>
@@ -148,7 +166,7 @@ export default function AdminPage() {
         {tab === "Overview" && doomsday && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Metric label="Doomsday RSVPs" value={`${rsvpCount(doomsday.id)} / ${doomsday.capacity}`} hint="Live counter" />
+              <Metric label="Doomsday RSVPs" value={String(rsvpCount(doomsday.id))} hint="Live counter" />
               <Metric label="Local signups" value={String(state.rsvps.length)} hint="Via this site" />
               <Metric label="Newsletter" value={String(state.newsletter.length + 2400)} hint="List size" />
               <Metric label="Pending art" value={String(pendingArt.length)} hint="Needs review" />
@@ -181,7 +199,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="label">Seat counter (base)</label>
                   <input
@@ -191,11 +209,6 @@ export default function AdminPage() {
                     onChange={(event) => adminSetEventCount(doomsday.id, Number(event.target.value))}
                   />
                   <p className="mt-1 text-[10px] text-mist">Displayed: {rsvpCount(doomsday.id)} with local signups</p>
-                </div>
-                <div>
-                  <label className="label">Capacity</label>
-                  <p className="input !py-2 text-xs text-mist">{doomsday.capacity} seats</p>
-                  <p className="mt-1 text-[10px] text-mist">Adjust capacity in the Events tab.</p>
                 </div>
                 <div className="flex items-end">
                   <button onClick={adminClearRsvps} className="btn btn-ghost w-full !py-2 !text-[10px]">Clear local signups</button>
@@ -446,7 +459,6 @@ function EventsTab() {
   const [date, setDate] = useState("");
   const [venue, setVenue] = useState("");
   const [city, setCity] = useState("Benin City");
-  const [capacity, setCapacity] = useState(100);
   const [blurb, setBlurb] = useState("");
 
   return (
@@ -462,7 +474,7 @@ function EventsTab() {
               venue,
               city,
               blurb,
-              capacity,
+              capacity: 400,
               poster: "linear-gradient(140deg,#1a0d0d,#5c1313 60%,#ffb347)",
               tags: ["New"],
             });
@@ -475,7 +487,6 @@ function EventsTab() {
           <input className="input !py-2 !text-xs" type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} required />
           <input className="input !py-2 !text-xs" placeholder="Venue" value={venue} onChange={(event) => setVenue(event.target.value)} />
           <input className="input !py-2 !text-xs" placeholder="City" value={city} onChange={(event) => setCity(event.target.value)} />
-          <input className="input !py-2 !text-xs" type="number" placeholder="Capacity" value={capacity} onChange={(event) => setCapacity(Number(event.target.value))} />
           <input className="input !py-2 !text-xs" placeholder="Short blurb" value={blurb} onChange={(event) => setBlurb(event.target.value)} />
           <button type="submit" className="btn btn-primary !py-2 !text-[10px] sm:col-span-2">Publish event</button>
         </form>
@@ -492,14 +503,10 @@ function EventsTab() {
             </div>
             <button onClick={() => adminDeleteEvent(event.id)} className="font-mono text-[9px] uppercase tracking-widest text-ember">Delete</button>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-3">
+          <div className="mt-3 grid grid-cols-2 gap-3">
             <div>
               <label className="label">RSVP count</label>
               <input type="number" className="input !py-1.5 !text-xs" value={event.rsvps} onChange={(input) => adminSetEventCount(event.id, Number(input.target.value))} />
-            </div>
-            <div>
-              <label className="label">Capacity</label>
-              <input type="number" className="input !py-1.5 !text-xs" value={event.capacity} onChange={(input) => adminSetEventCount(event.id, event.rsvps)} readOnly />
             </div>
             <div>
               <label className="label">Attendance</label>

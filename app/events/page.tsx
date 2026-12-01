@@ -8,10 +8,8 @@ import { site, ticketDesk } from "@/lib/site";
 import { formatDate, formatTime, formatWeekday, useVault } from "@/lib/store";
 
 export default function EventsPage() {
-  const { state, rsvpCount } = useVault();
+  const { state } = useVault();
   const event = state.events.find((item) => item.featured) ?? state.events[0];
-  const booked = rsvpCount(event.id);
-  const seatsLeft = Math.max(0, event.capacity - booked);
   const ticketsIssued = state.tickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
   const walls = state.fanart.filter((art) => art.status === "approved" && art.image).slice(0, 4);
 
@@ -21,11 +19,11 @@ export default function EventsPage() {
         <div className="container-x relative py-12 md:py-16">
           <span className="kicker">Events · Ticket desk</span>
           <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">
-            One screen. <span className="text-gradient">Two hundred and forty seats.</span>
+            One screen. <span className="text-gradient">Opening night.</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist">
-            The vault takes over Filmhouse Benin for Avengers: Doomsday. Book below, pay by bank
-            transfer, and your virtual ticket is generated the moment you book.
+            The vault takes over Filmhouse Benin for Avengers: Doomsday. Book below, pay with card
+            or bank transfer, and your virtual ticket is generated the moment you book.
           </p>
           <div className="mt-7 grid max-w-2xl grid-cols-3 gap-3">
             <div className="card px-4 py-4">
@@ -33,9 +31,9 @@ export default function EventsPage() {
               <p className="display mt-2 text-2xl text-cream md:text-3xl">
                 ₦{(event.ticketPrice ?? ticketDesk.price).toLocaleString("en-NG")}
               </p>
-              <p className="mt-1 text-[11px] text-mist">Bank transfer, no card fees</p>
+              <p className="mt-1 text-[11px] text-mist">Card or transfer &middot; secure checkout</p>
             </div>
-            <StatTile label="Seats left" value={seatsLeft} hint={`${event.capacity} total`} />
+            <StatTile label="Doors" value="5:30 PM" hint="18 Dec · IMAX" />
             <StatTile label="Tickets booked" value={ticketsIssued} hint="This screening" />
           </div>
         </div>
@@ -77,7 +75,7 @@ export default function EventsPage() {
                     { label: "Doors", value: "5:30 PM" },
                     { label: "Screen", value: "IMAX" },
                     { label: "Spoilers", value: "11 PM" },
-                    { label: "Seats", value: `${booked}/${event.capacity}` },
+                    { label: "Format", value: "IMAX · private" },
                   ].map((item) => (
                     <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
                       <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-mist">{item.label}</p>
@@ -102,15 +100,15 @@ export default function EventsPage() {
         <Reveal>
           <SectionHead
             kicker="How booking works"
-            title="Four steps, one bank transfer."
-            copy="No card fees and no payment gateway cut. Bank transfer is the only option, so every naira goes to the screening."
+            title="Four steps, one secure checkout."
+            copy="Pay on the page with Monnify — card or bank transfer — and the seat confirms automatically. No screenshots, no waiting for an exec."
           />
         </Reveal>
         <div className="grid gap-3 md:grid-cols-4">
           {[
-            { step: "01", title: "Pick seats", body: "₦6,500 a seat, up to ten per booking. Seats inside the hall are first come at the door." },
+            { step: "01", title: "Pick seats", body: "₦7,000 a seat, up to ten per booking. Seats inside the hall are first come at the door." },
             { step: "02", title: "Enter details", body: "Name, email and WhatsApp number. The ticket is tied to that email." },
-            { step: "03", title: "Transfer", body: "Send the exact amount with the reference we generate. Execs match it and confirm." },
+            { step: "03", title: "Pay", body: "Card or transfer through Monnify. Your reference is matched automatically and the seat is marked paid." },
             { step: "04", title: "Show the pass", body: "Your virtual ticket is generated instantly with a code and block mark. Keep it on your phone." },
           ].map((item, index) => (
             <Reveal key={item.step} delay={index * 60}>
@@ -136,7 +134,66 @@ export default function EventsPage() {
         </Reveal>
       </section>
 
-      <section className="relative border-y border-white/8 bg-black/25">
+      <section className="relative border-y border-white/8 bg-black/25" id="artwork">
+        <div className="container-x section">
+          <Reveal>
+            <SectionHead
+              kicker="Campaign artwork"
+              title="The flyers and the banner."
+              copy="Everything the exec team posts to the group chat and the timeline. Tap any piece to open it full size."
+            />
+          </Reveal>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { src: "/flyers/flyer-01-marquee.png", title: "Marquee", note: "The reference cut" },
+              { src: "/flyers/flyer-02-boarding-pass.png", title: "Event pass", note: "Ticket-led" },
+              { src: "/flyers/flyer-03-editorial.png", title: "Editorial", note: "Cream print ad" },
+              { src: "/flyers/flyer-04-poster.png", title: "Poster", note: "Full-bleed poster" },
+            ].map((flyer, index) => (
+              <Reveal key={flyer.src} delay={index * 50}>
+                <a
+                  href={flyer.src}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group block overflow-hidden rounded-2xl border border-white/10 bg-black"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={flyer.src}
+                    alt={`Doomsday flyer — ${flyer.title}`}
+                    className="w-full transition duration-700 group-hover:scale-[1.02]"
+                  />
+                  <span className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
+                    <span className="text-cream">{flyer.title}</span>
+                    <span>{flyer.note}</span>
+                  </span>
+                </a>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <a
+              href="/flyers/banner.png"
+              target="_blank"
+              rel="noreferrer"
+              className="group mt-3 block overflow-hidden rounded-2xl border border-white/10 bg-black"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/flyers/banner.png"
+                alt="Doomsday event banner"
+                className="w-full transition duration-700 group-hover:scale-[1.01]"
+              />
+              <span className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
+                <span className="text-cream">Website &amp; timeline banner</span>
+                <span>1600 × 700</span>
+              </span>
+            </a>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="relative border-t border-white/8">
         <div className="container-x section">
           <Reveal>
             <SectionHead

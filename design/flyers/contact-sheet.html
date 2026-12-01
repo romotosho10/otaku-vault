@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doomsday watch event — flyer options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--STYLE-->
+<style>
+  .sheet {
+    width: 1240px;
+    background: #07070c;
+    padding: 40px 40px 44px;
+    color: #f4ece1;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(244, 236, 225, 0.13);
+  }
+  .sheet-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+  .sheet-head p { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #a49fae; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 26px; }
+  .card { border: 1px solid rgba(244, 236, 225, 0.13); border-radius: 14px; overflow: hidden; }
+  .card img { width: 100%; display: block; }
+  .cap {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 12px 14px;
+    font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #a49fae;
+    border-top: 1px solid rgba(244, 236, 225, 0.1);
+  }
+  .cap b { color: #ffb347; font-weight: 500; }
+  .wide { margin-top: 24px; }
+  .wide img { width: 100%; display: block; }
+  .foot { margin-top: 22px; display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #6f6a7c; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="sheet-head">
+    <h1>Doomsday watch event &mdash; pick a flyer</h1>
+    <p>Otaku Vault &times; Filmhouse &middot; 18 Dec 2026 &middot; &#8358;7,000</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <img src="assets/sheet-1.png" alt="Flyer 01 Marquee">
+      <div class="cap"><b>01</b> Marquee &middot; the reference cut</div>
+    </div>
+    <div class="card">
+      <img src="assets/sheet-2.png" alt="Flyer 02 Event pass">
+      <div class="cap"><b>02</b> Event pass &middot; ticket-led</div>
+    </div>
+    <div class="card">
+      <img src="assets/sheet-3.png" alt="Flyer 03 Editorial">
+      <div class="cap"><b>03</b> Editorial &middot; cream print ad</div>
+    </div>
+    <div class="card">
+      <img src="assets/sheet-4.png" alt="Flyer 04 Poster">
+      <div class="cap"><b>04</b> Poster &middot; full-bleed</div>
+    </div>
+  </div>
+
+  <div class="card wide">
+    <img src="assets/sheet-banner.png" alt="Website banner">
+    <div class="cap"><b>B</b> Website banner &middot; 1600 &times; 700 &middot; otakuvault.club/events</div>
+  </div>
+
+  <div class="card wide">
+    <img src="assets/sheet-ticket.png" alt="Virtual ticket">
+    <div class="cap"><b>T</b> Virtual ticket &middot; Otaku Vault &times; Filmhouse on the pass</div>
+  </div>
+
+  <div class="foot">
+    <span>1080 &times; 1350 flyers &middot; 1600 &times; 700 banner &middot; 1600 &times; 760 ticket</span>
+    <span>Otakuvault.club/events</span>
+  </div>
+</div>
+</body>
+</html>

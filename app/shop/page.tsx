@@ -133,7 +133,7 @@ export default function ShopPage() {
           <div>
             <p className="label-mono">While you wait</p>
             <p className="mt-1 text-lg font-extrabold">The Doomsday screening is booking now.</p>
-            <p className="mt-1 text-xs text-mist">₦6,500 a seat. Filmhouse Benin, 18 December.</p>
+            <p className="mt-1 text-xs text-mist">₦7,000 a seat. Filmhouse Benin, 18 December.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/events#book" className="btn btn-primary">

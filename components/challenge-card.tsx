@@ -1,14 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useVault } from "@/lib/store";
+import { isChallengeDay } from "@/lib/schedule";
 
 export function ChallengeCard() {
   const { state, guessChallenge } = useVault();
   const { challenge } = state;
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
+  const [open, setOpen] = useState(false);
   const guessed = state.challengeGuess;
+
+  /* Read the weekday after mount so the server and browser agree on the markup. */
+  useEffect(() => {
+    setOpen(isChallengeDay());
+  }, []);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -16,6 +23,20 @@ export function ChallengeCard() {
     setRevealed(true);
     guessChallenge(answer);
   };
+
+  if (!open) {
+    return (
+      <div className="card relative overflow-hidden p-6 md:p-8">
+        <div className="orb -right-12 -top-12 h-36 w-36 bg-flare/15" />
+        <span className="kicker">Friday challenge</span>
+        <h3 className="display relative mt-2 text-2xl md:text-3xl">The vault opens on Friday.</h3>
+        <p className="relative mt-2 max-w-md text-xs leading-relaxed text-mist">
+          Guess The Character runs on Fridays only. The clues, the mystery art and the XP drop when
+          the challenge unlocks — come back Friday.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="card overflow-hidden">

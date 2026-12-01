@@ -43,7 +43,7 @@ export default function CommunityPage() {
             </button>
           )}
           <div className="mt-7 grid max-w-2xl grid-cols-3 gap-3">
-            <StatTile label="Ranked members" value={board.length} hint="Season 04" />
+            <StatTile label="Season" value={4} hint="Ranked ladder" />
             <StatTile label="Event wins" value={totalWins} hint="All-time" />
             <StatTile label="Messages posted" value={state.chat.length} hint="Across the rooms" />
           </div>
@@ -272,7 +272,7 @@ export default function CommunityPage() {
           <SectionHead
             kicker="Friday challenge"
             title="Guess the character"
-            copy="Clues unlock one at a time. Get it right and 1,200 XP plus a badge lands on your record."
+            copy="Fridays only. Every attempt banks XP, and a correct guess takes the 1,200 XP prize."
             action={<Link href="/tournaments" className="btn btn-ghost !text-[11px]">Past challenges →</Link>}
           />
         </Reveal>

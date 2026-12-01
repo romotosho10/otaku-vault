@@ -43,6 +43,7 @@ export type Tournament = {
   prize: string;
   banner: string;
   bracketImage?: string;
+  bracketImages?: string[];
   note: string;
 };
 
@@ -127,6 +128,7 @@ export type XpAction =
   | "ticket"
   | "forum"
   | "challenge"
+  | "challengeTry"
   | "tournament"
   | "whatsapp";
 
