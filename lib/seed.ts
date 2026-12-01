@@ -228,7 +228,7 @@ export const seed: VaultState = {
       rsvps: 0,
       featured: true,
       tags: ["Screening", "IMAX", "Cosplay"],
-      ticketPrice: 7000,
+      ticketPrice: 6500,
     },
   ],
   tickets: [],
@@ -259,9 +259,9 @@ export const seed: VaultState = {
     },
     {
       id: "fd-3",
-      title: "Doomsday tickets are open — ₦7,000 a seat",
+      title: "Doomsday tickets are open — ₦6,500 a seat",
       summary:
-        "Filmhouse Benin, 18 December, 6 PM. Book on the events page, pay with card or transfer, and your virtual ticket lands in your inbox.",
+        "Filmhouse Benin, 18 December, 6 PM. Lock a seat on the events page, transfer the exact amount with your OV reference, and your ticket lands in your Gmail once an exec clears it.",
       source: "Otaku Vault",
       author: "Otaku Vault Admin",
       image: "/img/doomsday-poster.webp",

@@ -83,7 +83,7 @@ export default function HomePage() {
                   {[
                     { value: 13, label: "Fandom rooms" },
                     { value: 1, label: "IMAX screening" },
-                    { value: 7000, label: "Per seat" },
+                    { value: 6500, label: "Per seat" },
                   ].map((stat) => (
                     <div key={stat.label} className="border-l border-white/12 pl-3">
                       <p className="display text-xl md:text-2xl">
@@ -138,7 +138,7 @@ export default function HomePage() {
       <Marquee
         items={[
           "Doomsday × Filmhouse",
-          "₦7,000 per seat",
+          "₦6,500 per seat",
           "Side Character Cup",
           "Vault walls",
           "Community rooms",
@@ -179,7 +179,7 @@ export default function HomePage() {
                 {[
                   { label: "Date", value: "18 Dec" },
                   { label: "Time", value: "6:00 PM" },
-                  { label: "Price", value: "₦7,000" },
+                  { label: "Price", value: "₦6,500" },
                   { label: "Screen", value: "IMAX" },
                 ].map((item) => (
                   <div key={item.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">

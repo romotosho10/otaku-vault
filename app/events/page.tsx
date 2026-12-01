@@ -106,7 +106,7 @@ export default function EventsPage() {
         </Reveal>
         <div className="grid gap-3 md:grid-cols-4">
           {[
-            { step: "01", title: "Pick seats", body: "₦7,000 a seat, up to ten per booking. Seats inside the hall are first come at the door." },
+            { step: "01", title: "Pick seats", body: "₦6,500 a seat, up to ten per booking. Your seat is held for 20 minutes while you transfer." },
             { step: "02", title: "Enter details", body: "Name, email and WhatsApp number. The ticket is tied to that email." },
             { step: "03", title: "Pay", body: "Card or transfer through Monnify. Your reference is matched automatically and the seat is marked paid." },
             { step: "04", title: "Show the pass", body: "Your virtual ticket is generated instantly with a code and block mark. Keep it on your phone." },

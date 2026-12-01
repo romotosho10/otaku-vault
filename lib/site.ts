@@ -10,12 +10,22 @@ export const site = {
   x: "https://x.com/Otaku_vault",
   email: "hello@otakuvault.club",
   adminPasscode: "vault2026",
+  /** The Doomsday WhatsApp group buyers are pointed to after their ticket lands. */
+  whatsappGroup: "https://chat.whatsapp.com/Ef6QqEKMGB16dwQFimYw4l?s=cl&p=a&iam=2",
   /**
-   * Exec console allowlist. Only these addresses can open /admin.
-   * Add the founder-approved emails here; the console stays hidden from every
-   * visitor whose address is not on this list.
+   * Exec allowlist. Only these addresses can sign in to the exec console and
+   * the transfer confirmation queue. Everyone else is refused on the server.
    */
-  execEmails: [] as string[],
+  execEmails: [
+    "abohikenneth7@gmail.com",
+    "edosao68@gmail.com",
+    "romotosho10@gmail.com",
+  ] as string[],
+  /**
+   * Signs exec sessions, ticket IDs and QR payloads. Override it in production
+   * with EXEC_SESSION_SECRET so a copy of this file cannot mint a valid session.
+   */
+  sessionSecret: "otaku-vault-exec-session-2026-doomsday",
   nav: [
     { href: "/feed", label: "Feed" },
     { href: "/events", label: "Events" },
@@ -29,20 +39,25 @@ export const site = {
 /**
  * Ticket desk settings.
  *
- * The bank details below are placeholders. Replace them with the vault's real
- * account before sending the site to members — every booking shows these values.
+ * The price is the single source of truth for the whole site: the ticket desk,
+ * the seat total, the transfer narration amount and the rendered ticket all
+ * read it from here. Change it once and every surface follows.
  */
 export const ticketDesk = {
-  price: 7000,
+  price: 6500,
   currency: "NGN",
   bank: {
-    bankName: "Moniepoint MFB",
-    accountName: "Otaku Vault",
-    accountNumber: "0000000000",
-    verified: false,
+    bankName: "Palmpay",
+    accountName: "Abohi Kenneth",
+    accountNumber: "9035792305",
+    verified: true,
   },
-  supportWhatsapp: "https://whatsapp.com/channel/0029Vb8i2e70AgWIG8i0jT1g",
-  paymentWindow: "24 hours",
+  supportWhatsapp: "https://chat.whatsapp.com/Ef6QqEKMGB16dwQFimYw4l?s=cl&p=a&iam=2",
+  /** How long an unpaid seat is held before it returns to the seat map. */
+  paymentWindow: "20 minutes",
+  paymentWindowMinutes: 20,
+  /** An expired booking can still be approved this long after it lapses. */
+  graceMinutes: 120,
 };
 
 /** The two brands running the Doomsday screening. Shown on the virtual ticket. */

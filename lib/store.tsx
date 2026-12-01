@@ -477,7 +477,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
       const event = state.events.find((item) => item.id === input.eventId);
-      const price = event?.ticketPrice ?? 7000;
+      const price = event?.ticketPrice ?? 6500;
       const quantity = Math.max(1, Math.min(10, Math.round(input.quantity) || 1));
       const ticket: Ticket = {
         id: uid(),

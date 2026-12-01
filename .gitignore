@@ -43,5 +43,9 @@ yarn-error.log*
 # chat attachments
 .cloud-attachments
 
+# local booking desk (file-backed dev store) and build logs
+/.data/
+/build.log
+
 # review screenshots
 /review/
