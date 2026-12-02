@@ -2,7 +2,21 @@
 
 These are manually distributed marketing assets. They are **not** imported by the website and are **not** under `public/`.
 
-## Generate
+## Promo flyer (announcement)
+
+```bash
+node marketing/flyers/render-promo.mjs
+```
+
+This writes to `marketing/flyers/out/`:
+
+- `promo.png` — 1080×1080
+- `promo-story.png` — 1080×1920
+- `promo-print.png` — 2480×3508
+
+Edit the copy in `marketing/flyers/promo.html` and rerun. It leads with ticket price, date, venue and the weebs mart logo.
+
+## Countdown flyers
 
 ```bash
 node marketing/flyers/render-daily.mjs
@@ -16,7 +30,9 @@ This writes to `marketing/flyers/out/`:
 
 `startDays` and `endDays` are at the top of the script. The default is 16 → 0 (17 flyers, 2–18 December inclusive).
 
-The script reads the weebs mart logo from `public/partners/weebs-mart.png`. Place the logo there before generating.
+## Logo
+
+Both scripts read the weebs mart logo from `public/partners/weebs-mart.png`. Place the logo there before generating.
 
 If Playwright is not installed:
 
