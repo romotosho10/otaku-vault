@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{DAYS_PADDED}} — Otaku Vault</title>
+    <style>
+      :root {
+        --ink: #0a0a0c;
+        --paper: #f4efe6;
+        --accent: #ff4d2e;
+        --muted: #b9b2a6;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      body {
+        background: var(--ink);
+        color: var(--paper);
+        font-family: "Helvetica Neue", Arial, sans-serif;
+      }
+
+      .flyer {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 100vw;
+        height: 100vh;
+        padding: clamp(22px, 4vw, 72px);
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 85% 12%, rgba(255, 77, 46, 0.28), transparent 38%),
+          radial-gradient(circle at 10% 88%, rgba(255, 255, 255, 0.08), transparent 42%),
+          var(--ink);
+      }
+
+      .flyer::after {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        opacity: 0.18;
+        background-image: repeating-linear-gradient(
+          0deg,
+          transparent 0,
+          transparent 3px,
+          rgba(255, 255, 255, 0.08) 3px,
+          rgba(255, 255, 255, 0.08) 4px
+        );
+      }
+
+      .top,
+      .count,
+      .details,
+      .bottom {
+        position: relative;
+        z-index: 1;
+      }
+
+      .eyebrow,
+      .label,
+      .venue,
+      .contact {
+        margin: 0;
+        font-size: clamp(9px, 1.1vw, 18px);
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+      }
+
+      .doomsday {
+        margin: 0.2em 0 0;
+        font-size: clamp(2.6rem, 7vw, 8rem);
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        line-height: 0.85;
+      }
+
+      .count {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2em;
+      }
+
+      .headline {
+        margin: 0;
+        color: var(--muted);
+        font-size: clamp(0.8rem, 1.5vw, 1.4rem);
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .number {
+        margin: 0;
+        color: var(--paper);
+        font-size: min(42vw, 46rem);
+        font-weight: 900;
+        letter-spacing: -0.1em;
+        line-height: 0.72;
+      }
+
+      .label {
+        color: var(--accent);
+        font-size: clamp(0.75rem, 1.6vw, 1.6rem);
+      }
+
+      .details {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4em;
+        padding-left: clamp(12px, 1.8vw, 28px);
+        border-left: 6px solid var(--accent);
+      }
+
+      .date {
+        margin: 0;
+        font-size: clamp(1rem, 2.4vw, 2.6rem);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+
+      .venue {
+        color: var(--muted);
+      }
+
+      .bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .partner {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(6px, 0.7vw, 14px) clamp(10px, 1vw, 20px);
+        border-radius: 0.5rem;
+        background: #fff;
+      }
+
+      .partner img {
+        display: block;
+        width: auto;
+        height: clamp(26px, 3.4vw, 54px);
+      }
+
+      .contact {
+        color: var(--muted);
+      }
+
+      @media (orientation: portrait) {
+        .number {
+          font-size: min(58vw, 52rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="flyer">
+      <header class="top">
+        <p class="eyebrow">Otaku Vault presents</p>
+        <p class="doomsday">DOOMSDAY</p>
+      </header>
+
+      <section class="count">
+        <p class="headline">{{HEADLINE}}</p>
+        <p class="number">{{DAYS_PADDED}}</p>
+        <p class="label">{{LABEL}}</p>
+      </section>
+
+      <section class="details">
+        <p class="date">{{DATE}}</p>
+        <p class="venue">IMAX 2 · Doors 5:30 PM · Screening 6:00 PM</p>
+      </section>
+
+      <footer class="bottom">
+        <div class="partner">
+          <img src="{{LOGO_SRC}}" alt="weebs mart" />
+        </div>
+        <p class="contact">Otakuvault6@gmail.com</p>
+      </footer>
+    </main>
+  </body>
+</html>
