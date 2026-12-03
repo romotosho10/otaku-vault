@@ -89,3 +89,56 @@
 .wmmark {
   flex: none;
 }
+
+/* ---------- f4 brand row: all three logos must read in full ------------ */
+
+/* The Filmhouse plate is sized by its own lockup instead of taking an equal
+   share of the row, and Otaku Vault gives up the width it used to hold.
+   Before this the row split three ways and "IMAX - Benin City" was cut off
+   inside the plate by its own overflow: hidden. */
+.f4 .brands {
+  gap: 18px;
+}
+
+.f4 .plate-fh {
+  flex: 0 0 auto;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.f4 .plate-ov {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+/* the collaboration plate keeps its mark, but is no longer the widest item */
+.f4 .plate-wm {
+  max-width: 300px;
+  min-width: 0;
+  padding: 0 14px;
+}
+
+/* one notch down so both lockups clear their plates */
+.f4 .plate-ov .pmeta b,
+.f4 .plate-fh .pmeta b {
+  font-size: 20px;
+}
+
+.f4 .fhmark {
+  height: 46px;
+}
+
+/* Otaku Vault flame redrawn to the narrower plate, same crop ratio */
+.f4 .plate-ov .ovmark {
+  width: 76px;
+  height: 97px;
+}
+
+.f4 .plate-ov .ovmark img {
+  left: -49px;
+  top: -13px;
+  width: 174px;
+  height: 174px;
+}
