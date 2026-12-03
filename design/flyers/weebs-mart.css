@@ -1,0 +1,51 @@
+/* weebs mart collaboration plate.
+   Loaded after flyer.css by build.mjs so every flyer, the banner and the
+   pass can carry the third brand next to Otaku Vault and Filmhouse. */
+
+.plate-wm {
+  flex: 0 1 auto;
+  min-width: 186px;
+  background: #fff;
+  border: 1px solid rgba(244, 236, 225, 0.24);
+}
+
+.wmmark {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  height: 46px;
+  object-fit: contain;
+}
+
+.f1 .wmmark {
+  height: 52px;
+}
+
+.f4 .wmmark {
+  height: 54px;
+}
+
+.bn .wmmark {
+  height: 48px;
+}
+
+/* the pass and ticket headers run small */
+.f2 .phead .plate-wm,
+.tk .head .plate-wm {
+  min-width: 0;
+}
+
+.f2 .phead .wmmark {
+  height: 26px;
+}
+
+.tk .head .wmmark {
+  height: 25px;
+}
+
+/* cream print ad */
+.f3 .plate-wm {
+  background: #fff;
+  border: 0;
+}
