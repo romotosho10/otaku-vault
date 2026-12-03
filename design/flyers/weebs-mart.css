@@ -4,8 +4,10 @@
 
 .plate-wm {
   flex: 0 0 auto; /* never shrink or squeeze the other two plates */
-  min-width: 180px;
-  max-width: 300px;
+  justify-content: center;
+  min-width: 240px;
+  max-width: 360px;
+  padding: 0 18px;
   background: #fff;
   border: 1px solid rgba(244, 236, 225, 0.24);
 }
@@ -15,34 +17,35 @@
   flex: none;
   width: auto;
   max-width: 100%;
-  height: 46px;
+  height: 58px;
   object-fit: contain;
 }
 
 .f1 .wmmark {
-  height: 52px;
+  height: 72px;
 }
 
 .f4 .wmmark {
-  height: 54px;
+  height: 74px;
 }
 
 .bn .wmmark {
-  height: 48px;
+  height: 60px;
 }
 
-/* the pass and ticket headers run small */
+/* the pass and ticket headers run small: content-sized plate, bigger mark */
 .f2 .phead .plate-wm,
 .tk .head .plate-wm {
   min-width: 0;
+  padding: 0 12px;
 }
 
 .f2 .phead .wmmark {
-  height: 26px;
+  height: 34px;
 }
 
 .tk .head .wmmark {
-  height: 25px;
+  height: 34px;
 }
 
 /* cream print ad */
