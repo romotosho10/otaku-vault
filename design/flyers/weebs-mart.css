@@ -3,8 +3,9 @@
    pass can carry the third brand next to Otaku Vault and Filmhouse. */
 
 .plate-wm {
-  flex: 0 1 auto;
-  min-width: 186px;
+  flex: 0 0 auto; /* never shrink or squeeze the other two plates */
+  min-width: 180px;
+  max-width: 300px;
   background: #fff;
   border: 1px solid rgba(244, 236, 225, 0.24);
 }
@@ -48,4 +49,31 @@
 .f3 .plate-wm {
   background: #fff;
   border: 0;
+}
+
+/* ---------- contact + ticket lines: one line, never wrap -------------- */
+
+.row .v,
+.footstrip span,
+.footstrip b,
+.f2 .pgrid .v,
+.f2 .stub-foot span,
+.f3 dd,
+.f3 .foot span,
+.bn .cta span,
+.bn .cta b,
+.tk .foot span {
+  white-space: nowrap;
+}
+
+/* keep a visible leader line beside the long ticket numbers */
+.row .d {
+  min-width: 24px;
+}
+
+/* the three marks never shrink inside their plates */
+.ovmark,
+.fhmark,
+.wmmark {
+  flex: none;
 }
