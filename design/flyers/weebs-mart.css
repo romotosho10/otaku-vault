@@ -4,6 +4,7 @@
 
 .plate-wm {
   flex: 0 0 auto; /* never shrink or squeeze the other two plates */
+  align-items: center;
   justify-content: center;
   min-width: 240px;
   max-width: 360px;
@@ -12,40 +13,48 @@
   border: 1px solid rgba(244, 236, 225, 0.24);
 }
 
+/* The mark is sized off the height of the plate it sits in, so the third
+   brand reads as large as the Otaku Vault and Filmhouse lockups beside it. */
 .wmmark {
   display: block;
   flex: none;
   width: auto;
   max-width: 100%;
-  height: 58px;
+  height: 84px;
   object-fit: contain;
 }
 
 .f1 .wmmark {
-  height: 72px;
+  height: 96px;
 }
 
 .f4 .wmmark {
-  height: 74px;
+  height: 112px;
 }
 
 .bn .wmmark {
-  height: 60px;
+  height: 78px;
 }
 
-/* the pass and ticket headers run small: content-sized plate, bigger mark */
+/* the pass and ticket headers run small: same plate height as their
+   neighbours, mark as big as that height allows */
 .f2 .phead .plate-wm,
 .tk .head .plate-wm {
+  height: 78px;
   min-width: 0;
   padding: 0 12px;
 }
 
+.tk .head .plate-wm {
+  height: 72px;
+}
+
 .f2 .phead .wmmark {
-  height: 34px;
+  height: 56px;
 }
 
 .tk .head .wmmark {
-  height: 34px;
+  height: 50px;
 }
 
 /* cream print ad */

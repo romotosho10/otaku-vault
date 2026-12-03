@@ -14,6 +14,7 @@ const sheets = ["flyer.css", "weebs-mart.css"]
   .filter((file) => existsSync(join(here, file)))
   .map((file) => readFileSync(join(here, file), "utf8"))
   .join("\n");
+
 const mime = {
   webp: "image/webp",
   png: "image/png",
@@ -21,6 +22,7 @@ const mime = {
   jpeg: "image/jpeg",
   svg: "image/svg+xml",
 };
+
 const roots = { assets, partners };
 const cache = new Map();
 
@@ -37,12 +39,34 @@ function dataUri(dir, name) {
   return cache.get(key);
 }
 
+// View-only: shrink the fixed canvas to fit the browser window, so the whole
+// piece can be seen while working. At the render size the scale is exactly 1,
+// so render.sh screenshots stay pixel-identical.
+const fitScript = `<script>
+  (function () {
+    function fit() {
+      var stage = document.querySelector(".stage");
+      if (!stage) return;
+      var k = Math.min(
+        1,
+        window.innerWidth / stage.offsetWidth,
+        window.innerHeight / stage.offsetHeight
+      );
+      stage.style.transformOrigin = "top center";
+      stage.style.transform = k < 0.999 ? "scale(" + k + ")" : "";
+    }
+    fit();
+    addEventListener("resize", fit);
+  })();
+</script>`;
+
 const pages = readdirSync(here).filter((file) => file.endsWith(".html"));
 
 for (const page of pages) {
   const html = readFileSync(join(here, page), "utf8")
     .replace("<!--STYLE-->", `<style>\n${sheets}\n</style>`)
-    .replace(/(assets|partners)\/([A-Za-z0-9._-]+)/g, (_, dir, name) => dataUri(dir, name));
+    .replace(/(assets|partners)\/([A-Za-z0-9._-]+)/g, (_, dir, name) => dataUri(dir, name))
+    .replace(/<\/body>/i, `${fitScript}\n</body>`);
 
   writeFileSync(join(out, page), html);
   console.log(`${page} -> out/${page} (${Math.round(html.length / 1024)} KB)`);
