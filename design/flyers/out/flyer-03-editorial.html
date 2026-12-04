@@ -1633,6 +1633,37 @@ img {
   color: var(--mist);
 }
 
+/* Doomsday artwork overrides.
+   Loaded after flyer.css by build.mjs. Holds the print-safety rules the base
+   sheet does not need: contact lines that must never wrap, and the leader line
+   beside them. Two brands only — Otaku Vault and Filmhouse. */
+
+/* ---------- contact + ticket lines: one line, never wrap -------------- */
+
+.row .v,
+.footstrip span,
+.footstrip b,
+.f2 .pgrid .v,
+.f2 .stub-foot span,
+.f3 dd,
+.f3 .foot span,
+.bn .cta span,
+.bn .cta b,
+.tk .foot span {
+  white-space: nowrap;
+}
+
+/* keep a visible leader line beside the long ticket numbers */
+.row .d {
+  min-width: 24px;
+}
+
+/* both marks never shrink inside their plates */
+.ovmark,
+.fhmark {
+  flex: none;
+}
+
 </style>
 </head>
 <body class="f3">
@@ -1656,11 +1687,11 @@ img {
       <p class="copy">Otaku Vault takes over Filmhouse Benin for the first night of Doomsday. Cosplay is welcome, phones go down, and nobody spoils a thing before 11 PM.</p>
 
       <dl>
-        <div><dt>Date</dt><dd>Thu 18 December</dd></div>
-        <div><dt>Doors</dt><dd>5:30 PM</dd></div>
-        <div><dt>Starts</dt><dd>6:00 PM &middot; IMAX</dd></div>
+        <div><dt>Date</dt><dd>Fri 18 December</dd></div>
+        <div><dt>Time</dt><dd>11:00 AM</dd></div>
         <div><dt>Venue</dt><dd>Filmhouse, Benin</dd></div>
         <div><dt>Format</dt><dd>IMAX &middot; private</dd></div>
+        <div><dt>Tickets</dt><dd>0903 579 2305 &middot; 0816 334 9962 &middot; 0814 420 1769</dd></div>
       </dl>
 
       <div class="stamp">
@@ -1683,8 +1714,26 @@ img {
 
   <div class="foot">
     <span>Filmhouse Cinemas, Benin City</span>
+    <span>Otakuvault6@gmail.com</span>
     <span>otakuvault.club/events</span>
   </div>
 </div>
+<script>
+  (function () {
+    function fit() {
+      var stage = document.querySelector(".stage");
+      if (!stage) return;
+      var k = Math.min(
+        1,
+        window.innerWidth / stage.offsetWidth,
+        window.innerHeight / stage.offsetHeight
+      );
+      stage.style.transformOrigin = "top center";
+      stage.style.transform = k < 0.999 ? "scale(" + k + ")" : "";
+    }
+    fit();
+    addEventListener("resize", fit);
+  })();
+</script>
 </body>
 </html>

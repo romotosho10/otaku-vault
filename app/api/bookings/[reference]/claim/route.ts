@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { BookError, claimTransfer } from "@/lib/bookings/store";
-import { notifyExecs } from "@/lib/bookings/push";
+import { notifyExecTeam } from "@/lib/bookings/notify";
 import { doomsday } from "@/lib/event";
 import { ticketDesk } from "@/lib/site";
 
@@ -72,8 +72,9 @@ export async function POST(
   try {
     const booking = await claimTransfer(reference, { senderName, note, receipt, ip });
 
-    // The phone alert goes out only after the claim is safely written.
-    const push = await notifyExecs(booking).catch(() => ({ sent: 0, pruned: 0, failed: 0, devices: 0 }));
+    // The alert goes out only after the claim is safely written: the executive
+    // WhatsApp group, the exec Gmail inbox and any enabled phones.
+    const alerts = await notifyExecTeam(booking, "claim").catch(() => null);
 
     return NextResponse.json(
       {
@@ -83,7 +84,11 @@ export async function POST(
         amount: booking.amount,
         price: ticketDesk.price,
         seats: doomsday.capacity,
-        alerts: push.sent,
+        alerts: {
+          email: alerts?.email ?? false,
+          whatsapp: alerts?.whatsapp ?? false,
+          push: alerts?.push.sent ?? 0,
+        },
       },
       { headers: { "Cache-Control": "no-store" } },
     );

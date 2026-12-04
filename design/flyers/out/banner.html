@@ -1633,6 +1633,37 @@ img {
   color: var(--mist);
 }
 
+/* Doomsday artwork overrides.
+   Loaded after flyer.css by build.mjs. Holds the print-safety rules the base
+   sheet does not need: contact lines that must never wrap, and the leader line
+   beside them. Two brands only — Otaku Vault and Filmhouse. */
+
+/* ---------- contact + ticket lines: one line, never wrap -------------- */
+
+.row .v,
+.footstrip span,
+.footstrip b,
+.f2 .pgrid .v,
+.f2 .stub-foot span,
+.f3 dd,
+.f3 .foot span,
+.bn .cta span,
+.bn .cta b,
+.tk .foot span {
+  white-space: nowrap;
+}
+
+/* keep a visible leader line beside the long ticket numbers */
+.row .d {
+  min-width: 24px;
+}
+
+/* both marks never shrink inside their plates */
+.ovmark,
+.fhmark {
+  flex: none;
+}
+
 </style>
 </head>
 <body class="bn">
@@ -1654,10 +1685,9 @@ img {
     <p class="lede">One screen. Opening night. Benin City.</p>
 
     <div class="facts">
-      <div><p class="k">Date</p><p class="v">Thu 18 Dec 2026</p></div>
-      <div><p class="k">Doors</p><p class="v">5:30 PM</p></div>
-      <div><p class="k">Screening</p><p class="v">6:00 PM &middot; IMAX</p></div>
-      <div><p class="k">City</p><p class="v">Benin City</p></div>
+      <div><p class="k">Date</p><p class="v">Fri 18 Dec 2026</p></div>
+      <div><p class="k">Screening</p><p class="v">11:00 AM &middot; IMAX</p></div>
+      <div><p class="k">Venue</p><p class="v">Filmhouse, Benin City</p></div>
     </div>
   </div>
 
@@ -1679,11 +1709,29 @@ img {
   </div>
 
   <div class="cta">
+    <span>Tickets<b>0903 579 2305 &middot; 0816 334 9962 &middot; 0814 420 1769</b></span>
     <span>Book a seat<b>otakuvault.club/events</b></span>
-    <span>Otaku Vault &middot; Benin City, Edo</span>
+    <span>Email<b>Otakuvault6@gmail.com</b></span>
   </div>
 
   <div class="grain"></div>
 </div>
+<script>
+  (function () {
+    function fit() {
+      var stage = document.querySelector(".stage");
+      if (!stage) return;
+      var k = Math.min(
+        1,
+        window.innerWidth / stage.offsetWidth,
+        window.innerHeight / stage.offsetHeight
+      );
+      stage.style.transformOrigin = "top center";
+      stage.style.transform = k < 0.999 ? "scale(" + k + ")" : "";
+    }
+    fit();
+    addEventListener("resize", fit);
+  })();
+</script>
 </body>
 </html>

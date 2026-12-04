@@ -1633,6 +1633,37 @@ img {
   color: var(--mist);
 }
 
+/* Doomsday artwork overrides.
+   Loaded after flyer.css by build.mjs. Holds the print-safety rules the base
+   sheet does not need: contact lines that must never wrap, and the leader line
+   beside them. Two brands only — Otaku Vault and Filmhouse. */
+
+/* ---------- contact + ticket lines: one line, never wrap -------------- */
+
+.row .v,
+.footstrip span,
+.footstrip b,
+.f2 .pgrid .v,
+.f2 .stub-foot span,
+.f3 dd,
+.f3 .foot span,
+.bn .cta span,
+.bn .cta b,
+.tk .foot span {
+  white-space: nowrap;
+}
+
+/* keep a visible leader line beside the long ticket numbers */
+.row .d {
+  min-width: 24px;
+}
+
+/* both marks never shrink inside their plates */
+.ovmark,
+.fhmark {
+  flex: none;
+}
+
 </style>
 </head>
 <body class="f1">
@@ -1662,10 +1693,10 @@ img {
 
     <div class="rows">
       <div class="row"><span class="k">City</span><span class="d"></span><span class="v">Benin City</span></div>
-      <div class="row"><span class="k">Date</span><span class="d"></span><span class="v">Thu 18 Dec 2026</span></div>
-      <div class="row"><span class="k">Doors</span><span class="d"></span><span class="v">5:30 PM</span></div>
-      <div class="row"><span class="k">Screening</span><span class="d"></span><span class="v">6:00 PM</span></div>
+      <div class="row"><span class="k">Date</span><span class="d"></span><span class="v">Fri 18 Dec 2026</span></div>
+      <div class="row"><span class="k">Time</span><span class="d"></span><span class="v">11:00 AM</span></div>
       <div class="row"><span class="k">Format</span><span class="d"></span><span class="v">IMAX &middot; private</span></div>
+      <div class="row"><span class="k">Tickets</span><span class="d"></span><span class="v">0903 579 2305 &middot; 0816 334 9962 &middot; 0814 420 1769</span></div>
     </div>
 
     <p class="note-k">Door policy</p>
@@ -1679,12 +1710,12 @@ img {
 
     <div class="band">
       <p class="d">18 Dec 2026</p>
-      <p class="t">18:00 &middot; IMAX</p>
+      <p class="t">11:00 &middot; IMAX</p>
     </div>
   </div>
 
   <div class="footstrip">
-    <span>Doors<b>5:30 PM</b></span>
+    <span>Time<b>11:00 AM</b></span>
     <span>Screen<b>IMAX 2</b></span>
     <span>Ticket<b>&#8358;6,500 per seat</b></span>
     <span>Book<b>otakuvault.club/events</b></span>
@@ -1703,10 +1734,28 @@ img {
 
   <div class="cta">
     <span>Book a seat<b>otakuvault.club/events</b></span>
-    <span>18.12.26 &middot; 6:00 PM</span>
+    <span>Email<b>Otakuvault6@gmail.com</b></span>
+    <span>18.12.26 &middot; 11:00 AM</span>
   </div>
 
   <div class="grain"></div>
 </div>
+<script>
+  (function () {
+    function fit() {
+      var stage = document.querySelector(".stage");
+      if (!stage) return;
+      var k = Math.min(
+        1,
+        window.innerWidth / stage.offsetWidth,
+        window.innerHeight / stage.offsetHeight
+      );
+      stage.style.transformOrigin = "top center";
+      stage.style.transform = k < 0.999 ? "scale(" + k + ")" : "";
+    }
+    fit();
+    addEventListener("resize", fit);
+  })();
+</script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentExec } from "@/lib/bookings/session";
 import { BookError, rejectBooking } from "@/lib/bookings/store";
+import { notifyExecTeam } from "@/lib/bookings/notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,10 @@ export async function POST(request: Request) {
 
   try {
     const booking = await rejectBooking(reference, exec, reason);
+
+    // The exec team sees the rejection too, so nobody chases a dead claim.
+    await notifyExecTeam(booking, "rejected").catch(() => null);
+
     return NextResponse.json(
       {
         ok: true,

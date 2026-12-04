@@ -1633,6 +1633,37 @@ img {
   color: var(--mist);
 }
 
+/* Doomsday artwork overrides.
+   Loaded after flyer.css by build.mjs. Holds the print-safety rules the base
+   sheet does not need: contact lines that must never wrap, and the leader line
+   beside them. Two brands only — Otaku Vault and Filmhouse. */
+
+/* ---------- contact + ticket lines: one line, never wrap -------------- */
+
+.row .v,
+.footstrip span,
+.footstrip b,
+.f2 .pgrid .v,
+.f2 .stub-foot span,
+.f3 dd,
+.f3 .foot span,
+.bn .cta span,
+.bn .cta b,
+.tk .foot span {
+  white-space: nowrap;
+}
+
+/* keep a visible leader line beside the long ticket numbers */
+.row .d {
+  min-width: 24px;
+}
+
+/* both marks never shrink inside their plates */
+.ovmark,
+.fhmark {
+  flex: none;
+}
+
 </style>
 </head>
 <body class="tk">
@@ -1656,7 +1687,7 @@ img {
         <span class="status"><i></i>Confirmed</span>
       </div>
 
-      <p class="kicker">Admit one &middot; Thu 18 Dec 2026 &middot; 6:00 PM</p>
+      <p class="kicker">Admit one &middot; Fri 18 Dec 2026 &middot; 11:00 AM</p>
       <h1 class="title">Avengers: Doomsday</h1>
       <p class="venue">Filmhouse Cinemas &middot; IMAX &middot; Benin City, Edo</p>
       <p class="note">Private screening for the vault, presented with Filmhouse. Cosplay welcome, spoilers embargoed until 11 PM.</p>
@@ -1668,12 +1699,14 @@ img {
         <div class="cell"><p class="k">Payment</p><p class="v">Transfer &middot; cleared</p></div>
         <div class="cell"><p class="k">Reference</p><p class="v hi">OV-492A</p></div>
         <div class="cell"><p class="k">Gate</p><p class="v">IMAX 2</p></div>
-        <div class="cell"><p class="k">Doors</p><p class="v">5:30 PM</p></div>
+        <div class="cell"><p class="k">Tickets</p><p class="v">0903 579 2305</p></div>
         <div class="cell"><p class="k">Issued</p><p class="v">28 Nov 2026</p></div>
       </div>
 
       <div class="foot">
         <span>Show this pass at the door &middot; one entry per seat</span>
+        <span>Tickets 0903 579 2305 &middot; 0816 334 9962 &middot; 0814 420 1769</span>
+        <span>Otakuvault6@gmail.com</span>
         <span>otakuvault.club</span>
       </div>
     </div>
@@ -1715,6 +1748,23 @@ img {
     }
     el.appendChild(grid);
   });
+</script>
+<script>
+  (function () {
+    function fit() {
+      var stage = document.querySelector(".stage");
+      if (!stage) return;
+      var k = Math.min(
+        1,
+        window.innerWidth / stage.offsetWidth,
+        window.innerHeight / stage.offsetHeight
+      );
+      stage.style.transformOrigin = "top center";
+      stage.style.transform = k < 0.999 ? "scale(" + k + ")" : "";
+    }
+    fit();
+    addEventListener("resize", fit);
+  })();
 </script>
 </body>
 </html>

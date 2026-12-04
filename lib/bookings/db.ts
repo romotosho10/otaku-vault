@@ -1,4 +1,6 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { emptyDoc, type VaultDoc } from "./types";
 
@@ -22,6 +24,11 @@ export function bookingsDbConfigured(): boolean {
 
 export function storageMode(): "supabase" | "file" {
   return bookingsDbConfigured() ? "supabase" : "file";
+}
+
+/** True when bookings survive a redeploy: Supabase, or a persistent disk. */
+export function durableStorage(): boolean {
+  return bookingsDbConfigured() || Boolean(process.env.VAULT_DATA_DIR?.trim());
 }
 
 type Snapshot = { doc: VaultDoc; version: number };
@@ -95,15 +102,51 @@ async function supabaseWrite(snapshot: Snapshot, doc: VaultDoc): Promise<boolean
 
 /* -------------------------------------------------------------- Local file */
 
-const FILE = path.join(process.cwd(), ".data", "bookings.json");
-
 type FileShape = Snapshot;
 
 let fileChain: Promise<unknown> = Promise.resolve();
+let resolvedDir: string | null = null;
+
+/**
+ * Where the JSON fallback lives.
+ *
+ * `process.cwd()` is read-only on Vercel and most serverless hosts, so writing
+ * `.data/bookings.json` there throws EROFS and every booking fails with a
+ * generic 500. Pick the first directory we can actually write to instead: an
+ * explicit VAULT_DATA_DIR, then the project folder (local dev, a VPS), then
+ * the OS temp dir. Only the last one works on a serverless host, and it is
+ * per-instance — configure SUPABASE_* for a desk that survives.
+ */
+async function dataDir(): Promise<string> {
+  if (resolvedDir) return resolvedDir;
+
+  const candidates = [
+    process.env.VAULT_DATA_DIR?.trim(),
+    path.join(process.cwd(), ".data"),
+    path.join(os.tmpdir(), "otaku-vault"),
+  ].filter((dir): dir is string => Boolean(dir));
+
+  for (const dir of candidates) {
+    try {
+      await mkdir(dir, { recursive: true });
+      await access(dir, constants.W_OK);
+      resolvedDir = dir;
+      return dir;
+    } catch {
+      // Not writable here — try the next one.
+    }
+  }
+
+  throw new Error("No writable directory for the booking desk.");
+}
+
+async function filePath(): Promise<string> {
+  return path.join(await dataDir(), "bookings.json");
+}
 
 async function fileRead(): Promise<FileShape> {
   try {
-    const raw = await readFile(FILE, "utf8");
+    const raw = await readFile(await filePath(), "utf8");
     const parsed = JSON.parse(raw) as FileShape;
     return { doc: normalise(parsed.doc), version: Number(parsed.version) || 1 };
   } catch {
@@ -114,8 +157,11 @@ async function fileRead(): Promise<FileShape> {
 async function fileWrite(snapshot: FileShape, doc: VaultDoc): Promise<boolean> {
   const current = await fileRead();
   if (current.version !== snapshot.version) return false;
-  await mkdir(path.dirname(FILE), { recursive: true });
-  await writeFile(FILE, JSON.stringify({ version: snapshot.version + 1, doc }, null, 2), "utf8");
+  await writeFile(
+    await filePath(),
+    JSON.stringify({ version: snapshot.version + 1, doc }, null, 2),
+    "utf8",
+  );
   return true;
 }
 

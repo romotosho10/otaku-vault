@@ -10,18 +10,8 @@ const dateLabel = "Friday, December 18, 2026";
 const startDays = 16;
 const endDays = 0;
 
-const logoPath = path.join(here, "..", "..", "public", "partners", "weebs-mart.png");
-
-let logoBytes;
-try {
-  logoBytes = await readFile(logoPath);
-} catch {
-  console.error(`Missing logo: ${logoPath}`);
-  console.error("Add the weebs mart logo there, then rerun this script.");
-  process.exit(1);
-}
-
-const logoSrc = `data:image/png;base64,${logoBytes.toString("base64")}`;
+// Two-brand artwork: the countdown piece carries no partner logo any more.
+const logoSrc = "";
 
 const sizes = [
   { suffix: "", width: 1080, height: 1080 },

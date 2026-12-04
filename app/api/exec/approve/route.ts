@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentExec } from "@/lib/bookings/session";
 import { approveBooking, BookError, markEmailed } from "@/lib/bookings/store";
 import { sendTicketEmail } from "@/lib/bookings/mail";
+import { notifyExecTeam } from "@/lib/bookings/notify";
 import { formatTicketNo } from "@/lib/bookings/refs";
 
 export const runtime = "nodejs";
@@ -53,6 +54,10 @@ export async function POST(request: Request) {
     const emailId = await sendTicketEmail(booking).catch(() => null);
     await markEmailed(booking.reference, emailId ?? undefined).catch(() => null);
 
+    // The gc and the exec inbox both get the issued ticket, so the confirmation
+    // is in the group chat and in mail even when the buyer's mail bounces.
+    const alerts = await notifyExecTeam(booking, "confirmed").catch(() => null);
+
     return NextResponse.json(
       {
         ok: true,
@@ -63,6 +68,10 @@ export async function POST(request: Request) {
         ticketId: booking.ticketId,
         ticketUrl: `/api/tickets/${booking.ticketId}`,
         emailed: Boolean(emailId),
+        notified: {
+          email: alerts?.email ?? false,
+          whatsapp: alerts?.whatsapp ?? false,
+        },
         approvedBy: booking.approvedBy,
         approvedAt: booking.approvedAt,
       },

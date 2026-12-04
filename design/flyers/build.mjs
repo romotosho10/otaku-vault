@@ -9,8 +9,8 @@ const out = join(here, "out");
 
 mkdirSync(out, { recursive: true });
 
-// flyer.css carries the system, weebs-mart.css adds the third brand plate.
-const sheets = ["flyer.css", "weebs-mart.css"]
+// flyer.css carries the system, overrides.css adds the print-safety rules.
+const sheets = ["flyer.css", "overrides.css"]
   .filter((file) => existsSync(join(here, file)))
   .map((file) => readFileSync(join(here, file), "utf8"))
   .join("\n");

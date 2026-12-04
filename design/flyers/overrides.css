@@ -1,0 +1,30 @@
+/* Doomsday artwork overrides.
+   Loaded after flyer.css by build.mjs. Holds the print-safety rules the base
+   sheet does not need: contact lines that must never wrap, and the leader line
+   beside them. Two brands only — Otaku Vault and Filmhouse. */
+
+/* ---------- contact + ticket lines: one line, never wrap -------------- */
+
+.row .v,
+.footstrip span,
+.footstrip b,
+.f2 .pgrid .v,
+.f2 .stub-foot span,
+.f3 dd,
+.f3 .foot span,
+.bn .cta span,
+.bn .cta b,
+.tk .foot span {
+  white-space: nowrap;
+}
+
+/* keep a visible leader line beside the long ticket numbers */
+.row .d {
+  min-width: 24px;
+}
+
+/* both marks never shrink inside their plates */
+.ovmark,
+.fhmark {
+  flex: none;
+}

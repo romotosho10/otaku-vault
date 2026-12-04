@@ -22,8 +22,9 @@ export default function EventsPage() {
             One screen. <span className="text-gradient">Opening night.</span>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-mist">
-            The vault takes over Filmhouse Benin for Avengers: Doomsday. Book below, pay with card
-            or bank transfer, and your virtual ticket is generated the moment you book.
+            The vault takes over Filmhouse Benin for Avengers: Doomsday. Book below, transfer the
+            exact amount to the account on the desk, and your ticket is issued the moment an exec
+            confirms the transfer.
           </p>
           <div className="mt-7 grid max-w-2xl grid-cols-3 gap-3">
             <div className="card px-4 py-4">
@@ -31,7 +32,7 @@ export default function EventsPage() {
               <p className="display mt-2 text-2xl text-cream md:text-3xl">
                 ₦{(event.ticketPrice ?? ticketDesk.price).toLocaleString("en-NG")}
               </p>
-              <p className="mt-1 text-[11px] text-mist">Card or transfer &middot; secure checkout</p>
+              <p className="mt-1 text-[11px] text-mist">Bank transfer &middot; exec confirmed</p>
             </div>
             <StatTile label="Doors" value="5:30 PM" hint="18 Dec · IMAX" />
             <StatTile label="Tickets booked" value={ticketsIssued} hint="This screening" />
@@ -100,16 +101,16 @@ export default function EventsPage() {
         <Reveal>
           <SectionHead
             kicker="How booking works"
-            title="Four steps, one secure checkout."
-            copy="Pay on the page with Monnify — card or bank transfer — and the seat confirms automatically. No screenshots, no waiting for an exec."
+            title="Four steps, one transfer."
+            copy="Reserve the seat, send the exact amount to the vault account, and an exec confirms it. Your ticket is generated the moment the transfer clears."
           />
         </Reveal>
         <div className="grid gap-3 md:grid-cols-4">
           {[
             { step: "01", title: "Pick seats", body: "₦6,500 a seat, up to ten per booking. Your seat is held for 20 minutes while you transfer." },
             { step: "02", title: "Enter details", body: "Name, email and WhatsApp number. The ticket is tied to that email." },
-            { step: "03", title: "Pay", body: "Card or transfer through Monnify. Your reference is matched automatically and the seat is marked paid." },
-            { step: "04", title: "Show the pass", body: "Your virtual ticket is generated instantly with a code and block mark. Keep it on your phone." },
+            { step: "03", title: "Transfer", body: "Send the exact amount to the account shown, with your reference as the narration. An exec matches it and clears the seat." },
+            { step: "04", title: "Show the pass", body: "The ticket is generated when the transfer clears, sent to your email, and stays downloadable from the desk." },
           ].map((item, index) => (
             <Reveal key={item.step} delay={index * 60}>
               <div className="card h-full p-5">

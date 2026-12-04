@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { doomsday } from "@/lib/event";
 import { ticketDesk } from "@/lib/site";
 import { createBooking, BookError, seatsLeft } from "@/lib/bookings/store";
-import { readDoc } from "@/lib/bookings/db";
+import { readDoc, storageMode } from "@/lib/bookings/db";
+import { notifyChannels } from "@/lib/bookings/notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +37,8 @@ export async function GET() {
       seatsLeft: seatsLeft(doc),
       capacity: doomsday.capacity,
       window: ticketDesk.paymentWindow,
+      storage: storageMode(),
+      alerts: notifyChannels(),
     },
     { headers: { "Cache-Control": "no-store" } },
   );
@@ -101,6 +104,20 @@ export async function POST(request: Request) {
         { status: error.status },
       );
     }
+
+    // Read-only filesystem and no database: say so instead of a bare 500.
+    const detail = error instanceof Error ? error.message : "";
+    if (/writable directory/i.test(detail)) {
+      return NextResponse.json(
+        {
+          error:
+            "The seat desk has nowhere to save bookings on this host. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (Supabase free tier) or set VAULT_DATA_DIR to a writable disk, then redeploy.",
+          code: "STORAGE_NOT_CONFIGURED",
+        },
+        { status: 503 },
+      );
+    }
+
     return NextResponse.json(
       { error: "Could not lock that seat. Try again." },
       { status: 500 },
