@@ -26,6 +26,34 @@ export function storageMode(): "supabase" | "file" {
   return bookingsDbConfigured() ? "supabase" : "file";
 }
 
+/**
+ * A database problem the exec team can actually act on. Supabase answers 401
+ * for a wrong key, 404 for a table that was never created, and nothing at all
+ * when SUPABASE_URL points somewhere dead — each needs a different fix, so the
+ * failure is carried out to the caller instead of becoming a blank 500.
+ */
+export class StorageError extends Error {
+  code: string;
+  detail?: string;
+  status: number;
+
+  constructor(code: string, message: string, detail?: string, status = 503) {
+    super(message);
+    this.code = code;
+    this.detail = detail;
+    this.status = status;
+  }
+}
+
+export function supabaseHost(): string | null {
+  if (!bookingsDbConfigured()) return null;
+  try {
+    return new URL(base()).host;
+  } catch {
+    return "an invalid SUPABASE_URL";
+  }
+}
+
 /** True when bookings survive a redeploy: Supabase, or a persistent disk. */
 export function durableStorage(): boolean {
   return bookingsDbConfigured() || Boolean(process.env.VAULT_DATA_DIR?.trim());
@@ -58,13 +86,52 @@ function normalise(raw: unknown): VaultDoc {
 
 /* ---------------------------------------------------------------- Supabase */
 
+function supabaseFailure(action: "read" | "write", status: number): StorageError {
+  if (status === 401 || status === 403) {
+    return new StorageError(
+      "STORAGE_AUTH",
+      `Supabase rejected the desk's key (${status}). SUPABASE_SERVICE_ROLE_KEY must be the service_role secret, not the anon key.`,
+      `host ${supabaseHost() ?? "?"} · ${action}`,
+    );
+  }
+  if (status === 404) {
+    return new StorageError(
+      "STORAGE_TABLE_MISSING",
+      `Supabase has no ${SUPABASE_TABLE} table (404). Run db/bookings.sql in the Supabase SQL editor.`,
+      `host ${supabaseHost() ?? "?"} · ${action}`,
+    );
+  }
+  return new StorageError(
+    "STORAGE_UNREACHABLE",
+    `Supabase answered ${status} while trying to ${action} bookings. Check SUPABASE_URL (${supabaseHost() ?? "unset"}).`,
+    action,
+  );
+}
+
+async function supabaseCall(url: string, init: RequestInit, action: "read" | "write"): Promise<Response> {
+  try {
+    return await fetch(url, {
+      ...init,
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    throw new StorageError(
+      "STORAGE_UNREACHABLE",
+      `Could not reach Supabase at ${supabaseHost() ?? "an unset SUPABASE_URL"} while trying to ${action} bookings.`,
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+}
+
 async function supabaseRead(): Promise<Snapshot> {
-  const response = await fetch(
+  const response = await supabaseCall(
     `${base()}/rest/v1/${SUPABASE_TABLE}?id=eq.${ROW_ID}&select=version,doc&limit=1`,
-    { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(10_000) },
+    { headers: headers() },
+    "read",
   );
 
-  if (!response.ok) throw new Error(`Could not read bookings (${response.status})`);
+  if (!response.ok) throw supabaseFailure("read", response.status);
 
   const rows = (await response.json()) as { version: number; doc: unknown }[];
   if (rows.length === 0) {
@@ -84,18 +151,17 @@ async function supabaseRead(): Promise<Snapshot> {
 }
 
 async function supabaseWrite(snapshot: Snapshot, doc: VaultDoc): Promise<boolean> {
-  const response = await fetch(
+  const response = await supabaseCall(
     `${base()}/rest/v1/${SUPABASE_TABLE}?id=eq.${ROW_ID}&version=eq.${snapshot.version}&select=version`,
     {
       method: "PATCH",
       headers: { ...headers(), Prefer: "return=representation" },
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({ version: snapshot.version + 1, doc }),
     },
+    "write",
   );
 
-  if (!response.ok) throw new Error(`Could not write bookings (${response.status})`);
+  if (!response.ok) throw supabaseFailure("write", response.status);
   const rows = (await response.json().catch(() => [])) as unknown[];
   return rows.length > 0;
 }
@@ -170,6 +236,32 @@ async function fileWrite(snapshot: FileShape, doc: VaultDoc): Promise<boolean> {
 export async function readDoc(): Promise<VaultDoc> {
   if (bookingsDbConfigured()) return (await supabaseRead()).doc;
   return (await fileRead()).doc;
+}
+
+export type StorageReport =
+  | { mode: "supabase" | "file"; ok: true; host: string | null; doc: VaultDoc }
+  | { mode: "supabase" | "file"; ok: false; host: string | null; code: string; error: string };
+
+/**
+ * One honest read of the desk, for `GET /api/bookings`. A broken database used
+ * to surface as a blank 500 with no clue in it; this names the host, the code
+ * and the fix instead.
+ */
+export async function storageReport(): Promise<StorageReport> {
+  const mode = storageMode();
+  const host = supabaseHost();
+
+  try {
+    return { mode, ok: true, host, doc: await readDoc() };
+  } catch (error) {
+    return {
+      mode,
+      ok: false,
+      host,
+      code: error instanceof StorageError ? error.code : "STORAGE_UNKNOWN",
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
 }
 
 /**

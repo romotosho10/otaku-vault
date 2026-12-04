@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { site } from "@/lib/site";
 import { removePushSubscription, pushSubscriptions } from "./store";
 import type { Booking } from "./types";

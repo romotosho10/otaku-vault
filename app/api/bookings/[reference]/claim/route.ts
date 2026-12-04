@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { BookError, claimTransfer } from "@/lib/bookings/store";
+import { StorageError } from "@/lib/bookings/db";
 import { notifyExecTeam } from "@/lib/bookings/notify";
 import { doomsday } from "@/lib/event";
 import { ticketDesk } from "@/lib/site";
@@ -94,6 +95,13 @@ export async function POST(
     );
   } catch (error) {
     if (error instanceof BookError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.status },
+      );
+    }
+    if (error instanceof StorageError) {
+      console.error(`[claim] ${error.code}: ${error.message}`, error.detail ?? "");
       return NextResponse.json(
         { error: error.message, code: error.code },
         { status: error.status },

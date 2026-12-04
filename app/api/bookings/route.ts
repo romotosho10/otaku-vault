@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { doomsday } from "@/lib/event";
 import { ticketDesk } from "@/lib/site";
 import { createBooking, BookError, seatsLeft } from "@/lib/bookings/store";
-import { readDoc, storageMode } from "@/lib/bookings/db";
+import { storageReport, StorageError } from "@/lib/bookings/db";
 import { notifyChannels } from "@/lib/bookings/notify";
 
 export const runtime = "nodejs";
@@ -30,15 +30,31 @@ function throttle(ip: string, limit: number, windowMs: number): boolean {
 }
 
 export async function GET() {
-  const doc = await readDoc();
+  const report = await storageReport();
+  const alerts = notifyChannels();
+
+  if (!report.ok) {
+    return NextResponse.json(
+      {
+        error: report.error,
+        code: report.code,
+        storage: report.mode,
+        storageHost: report.host,
+        alerts,
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   return NextResponse.json(
     {
       price: ticketDesk.price,
-      seatsLeft: seatsLeft(doc),
+      seatsLeft: seatsLeft(report.doc),
       capacity: doomsday.capacity,
       window: ticketDesk.paymentWindow,
-      storage: storageMode(),
-      alerts: notifyChannels(),
+      storage: report.mode,
+      storageHost: report.host,
+      alerts,
     },
     { headers: { "Cache-Control": "no-store" } },
   );
@@ -105,8 +121,23 @@ export async function POST(request: Request) {
       );
     }
 
+    // A database that is configured but broken: name it, log it, and tell the
+    // buyer the desk is down rather than "try again" forever.
+    if (error instanceof StorageError) {
+      console.error(`[bookings] ${error.code}: ${error.message}`, error.detail ?? "");
+      return NextResponse.json(
+        {
+          error: error.message,
+          code: error.code,
+          storage: "supabase",
+        },
+        { status: error.status },
+      );
+    }
+
     // Read-only filesystem and no database: say so instead of a bare 500.
     const detail = error instanceof Error ? error.message : "";
+    console.error("[bookings] reservation failed", detail);
     if (/writable directory/i.test(detail)) {
       return NextResponse.json(
         {
