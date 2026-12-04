@@ -110,7 +110,7 @@ export default function EventsPage() {
             { step: "01", title: "Pick seats", body: "₦6,500 a seat, up to ten per booking. Your seat is held for 20 minutes while you transfer." },
             { step: "02", title: "Enter details", body: "Name, email and WhatsApp number. The ticket is tied to that email." },
             { step: "03", title: "Transfer", body: "Send the exact amount to the account shown, with your reference as the narration. An exec matches it and clears the seat." },
-            { step: "04", title: "Show the pass", body: "The ticket is generated when the transfer clears, sent to your email, and stays downloadable from the desk." },
+            { step: "04", title: "Show the pass", body: "The ticket is generated when the transfer clears and sent to your email. Lost it? Enter your reference and Gmail at /tickets to download it again." },
           ].map((item, index) => (
             <Reveal key={item.step} delay={index * 60}>
               <div className="card h-full p-5">

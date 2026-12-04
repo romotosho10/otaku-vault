@@ -17,6 +17,7 @@ const quickLinks = [
 ];
 
 const exploreLinks = [
+  { href: "/tickets", label: "My ticket" },
   { href: "/tournaments", label: "Tournaments" },
   { href: "/tournaments#bracket", label: "Bracket" },
   { href: "/tournaments#hall", label: "Hall of Fame" },

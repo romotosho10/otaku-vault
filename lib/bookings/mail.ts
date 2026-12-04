@@ -47,10 +47,23 @@ function ticketHtml(booking: Booking): string {
         <tr><td style="padding:8px 0;color:#9b97a8">Reference</td><td style="text-align:right;font-family:monospace;color:#ffb347">${booking.reference}</td></tr>
         <tr><td style="padding:8px 0;color:#9b97a8">Ticket no.</td><td style="text-align:right;font-family:monospace;color:#ffb347">${formatTicketNo(booking.ticketNo)}</td></tr>
       </table>
-      <p style="margin:22px 0 0;font-size:12px;line-height:1.8;color:#9b97a8">
-        Your ticket is attached as an image and stays available at
-        <a href="${link}" style="color:#ffb347">this link</a>. Show it at the door — the QR is signed,
-        so one scan admits one seat and screenshots cannot be reused.
+      <p style="margin:24px 0 0">
+        <a href="${link}?download=1" style="display:inline-block;background:#ff4d2e;color:#170705;font-size:13px;font-weight:bold;padding:13px 24px;border-radius:999px;text-decoration:none">
+          Download your ticket
+        </a>
+      </p>
+      <p style="margin:16px 0 0;font-size:12px;line-height:1.8;color:#9b97a8">
+        The same pass is attached to this email as a PNG — tap the attachment to save it to your
+        phone. You can also open it with <a href="${link}" style="color:#ffb347">this link</a>.
+      </p>
+      <p style="margin:12px 0 0;font-size:12px;line-height:1.8;color:#9b97a8">
+        Lost it later? Go to <a href="${origin}/tickets" style="color:#ffb347">${origin}/tickets</a>
+        and enter reference <span style="font-family:monospace;color:#ffb347">${booking.reference}</span>
+        with this Gmail address to download your ticket again, any time before the screening.
+      </p>
+      <p style="margin:12px 0 0;font-size:11px;line-height:1.8;color:#9b97a8">
+        Show it at the door — the QR is signed, so one scan admits one seat and screenshots cannot
+        be reused.
       </p>
       <p style="margin:16px 0 0;font-size:12px;line-height:1.8;color:#9b97a8">
         Join the Doomsday group: <a href="${site.whatsappGroup}" style="color:#ffb347">Otaku Vault WhatsApp group</a>

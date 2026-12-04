@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { site, ticketDesk } from "@/lib/site";
 import type { EventItem } from "@/lib/types";
 import { BrandLogo } from "./logo";
@@ -38,6 +39,15 @@ const steps: { id: Step; label: string; index: string }[] = [
 ];
 
 const money = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
+
+/** Remembered in this browser so /tickets opens straight on the buyer's pass. */
+function rememberTicket(reference: string, email: string) {
+  try {
+    window.localStorage.setItem("ov:ticket", JSON.stringify({ reference, email: email.trim().toLowerCase() }));
+  } catch {
+    // Private mode: nothing is stored, the desk still works.
+  }
+}
 
 export function TicketDesk({ event }: { event: EventItem }) {
   const [step, setStep] = useState<Step>("seats");
@@ -107,7 +117,10 @@ export function TicketDesk({ event }: { event: EventItem }) {
         const data = (await response.json()) as Partial<BookingState> & { status?: string };
         if (!data.status) return;
         apply(data);
-        if (data.status === "CONFIRMED" || data.status === "CHECKED_IN") setStep("pass");
+        if (data.status === "CONFIRMED" || data.status === "CHECKED_IN") {
+          setStep("pass");
+          if (email) rememberTicket(reference, email);
+        }
       } catch {
         // Keep waiting; a network blip is not a rejection.
       }
@@ -155,6 +168,7 @@ export function TicketDesk({ event }: { event: EventItem }) {
         rejectionReason: null,
       });
       setClaimName(name);
+      rememberTicket(String(data.reference), email);
       if (typeof data.price === "number") setPrice(data.price);
       setStep("pay");
       if (typeof data.seatsLeft === "number") setSeatsLeft(data.seatsLeft);
@@ -317,6 +331,14 @@ export function TicketDesk({ event }: { event: EventItem }) {
             >
               {seatsLeft === 0 ? "Sold out" : "Continue"}
             </button>
+
+            <p className="mt-3 text-center text-[10px] leading-relaxed text-mist/70">
+              Already paid?{" "}
+              <Link href="/tickets" className="text-flare underline">
+                Find and download your ticket
+              </Link>{" "}
+              with your reference and Gmail address.
+            </p>
           </div>
         )}
 

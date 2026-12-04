@@ -410,6 +410,31 @@ export async function pushSubscriptions(): Promise<PushSubscriptionRecord[]> {
   return doc.push;
 }
 
+/**
+ * The buyer's way back in: a reference plus the address it was booked with. Both
+ * have to match, so a guessed reference alone never exposes someone's ticket.
+ */
+export async function lookupBooking(reference: string, email: string): Promise<Booking> {
+  const doc = await readDoc();
+  const wanted = reference.trim().toUpperCase();
+  const mail = email.trim().toLowerCase();
+
+  const booking = doc.bookings.find(
+    (entry) =>
+      entry.reference.toUpperCase() === wanted && entry.email.trim().toLowerCase() === mail,
+  );
+
+  if (!booking) {
+    throw new BookError(
+      "not_found",
+      "No booking matches that reference and email address. Check the reference in your bank narration.",
+      404,
+    );
+  }
+
+  return booking;
+}
+
 export async function bookingByTicketId(ticketId: string): Promise<Booking | null> {
   const doc = await readDoc();
   return doc.bookings.find((booking) => booking.ticketId === ticketId) ?? null;
