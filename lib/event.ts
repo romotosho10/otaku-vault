@@ -6,9 +6,9 @@
 export const doomsday = {
   id: "doomsday",
   title: "Avengers: Doomsday",
-  date: "2026-12-18T18:00:00+01:00",
-  weekday: "Thu",
-  doors: "5:30 PM",
+  date: "2026-12-18T11:00:00+01:00",
+  weekday: "Fri",
+  doors: "10:30 AM",
   gate: "IMAX 2",
   venue: "Filmhouse Cinemas",
   city: "Benin City, Edo",

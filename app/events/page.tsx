@@ -34,7 +34,7 @@ export default function EventsPage() {
               </p>
               <p className="mt-1 text-[11px] text-mist">Bank transfer &middot; exec confirmed</p>
             </div>
-            <StatTile label="Doors" value="5:30 PM" hint="18 Dec · IMAX" />
+            <StatTile label="Doors" value="10:30 AM" hint="18 Dec · IMAX" />
             <StatTile label="Tickets booked" value={ticketsIssued} hint="This screening" />
           </div>
         </div>
@@ -73,7 +73,7 @@ export default function EventsPage() {
                 <p className="text-sm leading-relaxed text-mist">{event.blurb}</p>
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
-                    { label: "Doors", value: "5:30 PM" },
+                    { label: "Doors", value: "10:30 AM" },
                     { label: "Screen", value: "IMAX" },
                     { label: "Spoilers", value: "11 PM" },
                     { label: "Format", value: "IMAX · private" },

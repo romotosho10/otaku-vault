@@ -527,18 +527,12 @@ export function TicketDesk({ event }: { event: EventItem }) {
             </div>
 
             <div className="rounded-xl border border-emerald-300/25 bg-emerald-400/[0.06] p-4">
-              <p className="text-[11px] font-semibold text-emerald-100">Join the Doomsday group</p>
+              <p className="text-[11px] font-semibold text-emerald-100">The exec team has been pinged</p>
               <p className="mt-1 text-[10px] leading-relaxed text-mist">
-                Venue updates, cosplay plans and seat swaps happen there.
+                Your reference went to the Otaku Vault executive WhatsApp group and to their inbox.
+                One of them matches the transfer against the bank alert, approves it, and your ticket
+                is issued here and sent to your Gmail. Nothing else is needed from you.
               </p>
-              <a
-                href={site.whatsappGroup}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-whatsapp mt-2 w-full !py-2 !text-[11px]"
-              >
-                Open WhatsApp group
-              </a>
             </div>
 
             <button

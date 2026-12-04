@@ -178,7 +178,7 @@ export default function HomePage() {
               <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: "Date", value: "18 Dec" },
-                  { label: "Time", value: "6:00 PM" },
+                  { label: "Time", value: "11:00 AM" },
                   { label: "Price", value: "₦6,500" },
                   { label: "Screen", value: "IMAX" },
                 ].map((item) => (

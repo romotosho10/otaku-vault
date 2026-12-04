@@ -188,7 +188,7 @@ export async function renderTicketPng(booking: Booking): Promise<ArrayBuffer> {
 
             <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
               <div style={{ fontSize: 13, letterSpacing: 4, color: "#ffb347" }}>
-                {`ADMIT ${booking.quantity} · ${doomsday.weekday.toUpperCase()} 18 DEC 2026 · 6:00 PM`}
+                {`ADMIT ${booking.quantity} · ${doomsday.weekday.toUpperCase()} 18 DEC 2026 · 11:00 AM`}
               </div>
               <div
                 style={{

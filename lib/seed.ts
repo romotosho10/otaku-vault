@@ -217,7 +217,7 @@ export const seed: VaultState = {
     {
       id: "doomsday",
       title: "Avengers: Doomsday — Otaku Vault × Filmhouse",
-      date: "2026-12-18T18:00:00+01:00",
+      date: "2026-12-18T11:00:00+01:00",
       venue: "Filmhouse Cinemas, Benin City",
       city: "Benin City",
       blurb:
@@ -261,7 +261,7 @@ export const seed: VaultState = {
       id: "fd-3",
       title: "Doomsday tickets are open — ₦6,500 a seat",
       summary:
-        "Filmhouse Benin, 18 December, 6 PM. Lock a seat on the events page, transfer the exact amount with your OV reference, and your ticket lands in your Gmail once an exec clears it.",
+        "Filmhouse Benin, 18 December, 11 AM. Lock a seat on the events page, transfer the exact amount with your OV reference, and your ticket lands in your Gmail once an exec clears it.",
       source: "Otaku Vault",
       author: "Otaku Vault Admin",
       image: "/img/doomsday-poster.webp",

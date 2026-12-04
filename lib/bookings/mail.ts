@@ -30,7 +30,7 @@ function ticketHtml(booking: Booking): string {
     <div style="padding:24px 26px">
       <p style="margin:0 0 18px;font-size:14px;color:#b8b2c0;line-height:1.7">
         ${doomsday.title} · private ${doomsday.screen} screening<br>
-        ${doomsday.weekday} 18 Dec 2026, 6:00 PM (doors ${doomsday.doors})<br>
+        ${doomsday.weekday} 18 Dec 2026, 11:00 AM (doors ${doomsday.doors})<br>
         ${doomsday.venue}, ${doomsday.city}
       </p>
       <table style="width:100%;font-size:13px;border-collapse:collapse">
