@@ -1,11 +1,16 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { checkPassword, EXEC_COOKIE, sessionCookie } from "@/lib/bookings/session";
+import { checkPassword, execIdentity, EXEC_COOKIE, sessionCookie } from "@/lib/bookings/session";
+import { isExecEmail } from "@/lib/bookings/refs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** No passcode is ever rendered on screen; wrong email and wrong password look alike. */
+/**
+ * The desk password alone opens the queue. An email is optional: pass one of
+ * the allowlisted addresses to have the approval recorded against it, otherwise
+ * the session is signed as the desk identity.
+ */
 const attempts = new Map<string, number[]>();
 
 export async function POST(request: Request) {
@@ -35,19 +40,25 @@ export async function POST(request: Request) {
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
 
-  if (!email || !password || !checkPassword(password, email)) {
+  if (!password || !checkPassword(password)) {
+    return NextResponse.json({ error: "That password is not the desk password." }, { status: 401 });
+  }
+
+  // A named exec keeps their own attribution; otherwise the shared desk holds it.
+  if (email && !isExecEmail(email)) {
     return NextResponse.json(
-      { error: "That email and password combination is not on the exec list." },
+      { error: "That address is not on the exec list." },
       { status: 401 },
     );
   }
+  const identity = email || execIdentity();
 
-  const cookie = sessionCookie(email);
+  const cookie = sessionCookie(identity);
   const jar = await cookies();
   jar.set(cookie.name, cookie.value, cookie.options as Parameters<typeof jar.set>[2]);
 
   return NextResponse.json(
-    { ok: true, email },
+    { ok: true, email: identity },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

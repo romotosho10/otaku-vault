@@ -17,7 +17,14 @@ export function mailConfigured(): boolean {
 }
 
 function ticketHtml(booking: Booking): string {
-  const link = `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://otakuvault.club"}/api/tickets/${booking.ticketId}`;
+  const origin =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "https://otakuvault.club";
+  const link = `${origin}/api/tickets/${booking.ticketId}`;
 
   return `<!doctype html>
 <html><body style="margin:0;background:#07070c;padding:32px;font-family:Helvetica,Arial,sans-serif;color:#f4ece1">

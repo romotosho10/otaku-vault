@@ -72,8 +72,20 @@ function lines(kind: NotifyKind, booking: Booking): string[] {
   ];
 }
 
+/**
+ * The public origin used in the links we send execs. Vercel sets its own URL on
+ * every deployment, so a missing NEXT_PUBLIC_SITE_URL cannot produce a dead
+ * console link in the group.
+ */
 function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://otakuvault.club").replace(/\/+$/, "");
+  const configured =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    "https://otakuvault.club";
+  return configured.replace(/\/+$/, "");
 }
 
 function plainText(kind: NotifyKind, booking: Booking): string {

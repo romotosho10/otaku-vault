@@ -9,7 +9,7 @@ export const site = {
   tiktok: "https://vm.tiktok.com/ZS9PuDhLHjCBN-UkvDe/",
   x: "https://x.com/Otaku_vault",
   email: "hello@otakuvault.club",
-  adminPasscode: "vault2026",
+  adminPasscode: "otaku_vault2026",
   /** The Doomsday WhatsApp group buyers are pointed to after their ticket lands. */
   whatsappGroup: "https://chat.whatsapp.com/Ef6QqEKMGB16dwQFimYw4l?s=cl&p=a&iam=2",
   /**

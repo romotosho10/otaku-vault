@@ -4,10 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-/** Exec sign-in for the transfer confirmation queue. */
+/** Exec sign-in for the transfer confirmation queue: password only. */
 export default function ExecLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -20,7 +19,7 @@ export default function ExecLoginPage() {
       const response = await fetch("/api/exec/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ password }),
       });
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
@@ -44,30 +43,14 @@ export default function ExecLoginPage() {
         </p>
         <h1 className="display mt-3 text-3xl">Exec sign-in.</h1>
         <p className="mt-2 text-xs leading-relaxed text-mist">
-          Only the exec emails on the founder&apos;s list can open the queue. Every approval is
-          recorded against the signed-in address.
+          One field: the desk password from the group. Every approval is recorded against the
+          desk identity.
         </p>
 
         <form onSubmit={submit} className="mt-5 space-y-3">
           <div>
-            <label className="label" htmlFor="exec-email">
-              Exec email
-            </label>
-            <input
-              id="exec-email"
-              type="email"
-              className="input"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@gmail.com"
-              autoComplete="email"
-              autoFocus
-              required
-            />
-          </div>
-          <div>
             <label className="label" htmlFor="exec-password">
-              Password
+              Desk password
             </label>
             <input
               id="exec-password"
@@ -77,6 +60,7 @@ export default function ExecLoginPage() {
               onChange={(event) => setPassword(event.target.value)}
               placeholder="••••••••"
               autoComplete="current-password"
+              autoFocus
               required
             />
           </div>
