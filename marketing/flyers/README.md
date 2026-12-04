@@ -24,11 +24,11 @@ node marketing/flyers/render-daily.mjs
 
 This writes to `marketing/flyers/out/`:
 
-- `flyer-day-16.png` … `flyer-day-00.png` — 1080×1080
-- `flyer-day-16-story.png` … — 1080×1920
-- `flyer-day-16-print.png` … — 2480×3508
+- `flyer-day-13.png` … `flyer-day-00.png` — 1080×1080
+- `flyer-day-13-story.png` … — 1080×1920
+- `flyer-day-13-print.png` … — 2480×3508
 
-`startDays` and `endDays` are at the top of the script. The default is 16 → 0 (17 flyers, 2–18 December inclusive).
+`startDays` and `endDays` are at the top of the script. The default is 13 → 0 (14 flyers).
 
 ## Logo
 

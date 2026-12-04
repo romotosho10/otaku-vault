@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const templatePath = path.join(here, "template.html");
 const outDir = path.join(here, "out");
 const dateLabel = "Friday, December 18, 2026";
-const startDays = 16;
+const startDays = 13;
 const endDays = 0;
 
 // Two-brand artwork: the countdown piece carries no partner logo any more.
