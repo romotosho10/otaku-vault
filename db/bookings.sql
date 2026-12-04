@@ -17,6 +17,12 @@ create table if not exists public.vault_state (
 
 alter table public.vault_state enable row level security;
 
+-- RLS keeps the anon/browser roles out; these grants let the server's
+-- service-role key through. Without them PostgREST answers
+-- 42501 "permission denied for table vault_state" even with the right key.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.vault_state to service_role;
+
 -- Keep updated_at honest without the client having to send it.
 create or replace function public.touch_vault_state()
 returns trigger
