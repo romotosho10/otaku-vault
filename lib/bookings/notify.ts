@@ -1,6 +1,6 @@
 import { doomsday } from "@/lib/event";
 import { siteOrigin, ticketDesk } from "@/lib/site";
-import { deliverMail, mailConfigured } from "./deliver";
+import { deliverMail, mailChannel, mailConfigured } from "./deliver";
 import { notifyExecs as pushExecs, pushConfigured, type PushResult } from "./push";
 import { formatTicketNo } from "./refs";
 import type { Booking } from "./types";
@@ -202,6 +202,17 @@ export async function notifyExecTeam(
   return { email, whatsapp, push };
 }
 
-export function notifyChannels(): { email: boolean; whatsapp: boolean; push: boolean } {
-  return { email: emailConfigured(), whatsapp: whatsappConfigured(), push: pushConfigured() };
+export function notifyChannels(): {
+  email: boolean;
+  whatsapp: boolean;
+  push: boolean;
+  /** Which sender carries mail: the desk Gmail, Resend, or nothing. */
+  mail: "gmail" | "resend" | "none";
+} {
+  return {
+    email: emailConfigured(),
+    whatsapp: whatsappConfigured(),
+    push: pushConfigured(),
+    mail: mailChannel(),
+  };
 }
