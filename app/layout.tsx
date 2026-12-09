@@ -4,9 +4,10 @@ import { VaultProvider } from "@/lib/store";
 import { SiteHeader } from "@/components/nav";
 import { SiteFooter } from "@/components/footer";
 import { ScrollProgress, Toasts } from "@/components/ui";
+import { siteOrigin } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://otakuvault.club"),
+  metadataBase: new URL(siteOrigin),
   title: {
     default: "Otaku Vault — Anime & Fandom Society",
     template: "%s · Otaku Vault",

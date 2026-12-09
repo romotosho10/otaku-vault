@@ -206,6 +206,7 @@ export default function ExecQueuePage() {
         ticketLabel?: string;
         ticketId?: string;
         emailed?: boolean;
+        sentTo?: string;
       };
       if (!response.ok) {
         setNote(result.error ?? "Could not approve that claim.");
@@ -215,7 +216,9 @@ export default function ExecQueuePage() {
         result.already
           ? `${booking.reference} was already approved. No second ticket was issued.`
           : `${booking.reference} approved · ${result.ticketLabel} · ${
-              result.emailed ? "ticket emailed" : "email not configured — download and share the ticket"
+              result.emailed
+                ? `ticket emailed to ${result.sentTo ?? booking.email}`
+                : "email not configured — download and share the ticket"
             }.`,
       );
       await load();

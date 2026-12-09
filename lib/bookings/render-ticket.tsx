@@ -248,7 +248,7 @@ export async function renderTicketPng(booking: Booking): Promise<ArrayBuffer> {
                 }}
               >
                 <div style={{ display: "flex" }}>SHOW THIS PASS AT THE DOOR · ONE ENTRY PER SEAT</div>
-                <div style={{ display: "flex" }}>OTAKUVAULT.CLUB</div>
+                <div style={{ display: "flex" }}>OTAKUVAULT.DPDNS.ORG</div>
               </div>
             </div>
           </div>

@@ -68,6 +68,8 @@ export async function POST(request: Request) {
         ticketId: booking.ticketId,
         ticketUrl: `/api/tickets/${booking.ticketId}`,
         emailed: Boolean(emailId),
+        /** Who the buyer's copy actually went to, so the desk can confirm it. */
+        sentTo: booking.email,
         notified: {
           email: alerts?.email ?? false,
           whatsapp: alerts?.whatsapp ?? false,

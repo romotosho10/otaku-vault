@@ -1,5 +1,5 @@
 import * as webpush from "web-push";
-import { site } from "@/lib/site";
+import { site, siteOrigin } from "@/lib/site";
 import { removePushSubscription, pushSubscriptions } from "./store";
 import type { Booking } from "./types";
 
@@ -46,7 +46,7 @@ export async function notifyExecs(booking: Booking): Promise<PushResult> {
     title: `New transfer claim · ${booking.reference}`,
     body: `${amount} · Sender: ${booking.claim?.senderName ?? booking.name} · ${booking.email}`,
     reference: booking.reference,
-    url: `/exec/queue?ref=${booking.reference}`,
+    url: `${siteOrigin}/exec/queue?ref=${booking.reference}`,
     tag: booking.reference,
   });
 

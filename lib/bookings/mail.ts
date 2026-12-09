@@ -1,5 +1,5 @@
 import { doomsday } from "@/lib/event";
-import { site, ticketDesk } from "@/lib/site";
+import { site, siteOrigin, ticketDesk } from "@/lib/site";
 import { formatTicketNo } from "./refs";
 import { renderTicketPng, ticketFilename } from "./render-ticket";
 import type { Booking } from "./types";
@@ -16,15 +16,28 @@ export function mailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.trim());
 }
 
-function ticketHtml(booking: Booking): string {
-  const origin =
+/**
+ * One origin for both halves of the mail: the configured site, else the
+ * deployment the visitor is on, else the public domain.
+ */
+function publicOrigin(): string {
+  return (
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "") ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
-    "https://otakuvault.club";
+    siteOrigin
+  ).replace(/\/+$/, "");
+}
+
+function ticketHtml(booking: Booking): string {
+  const origin = publicOrigin();
   const link = `${origin}/api/tickets/${booking.ticketId}`;
+  // The same URL the page uses: `download=1` makes the server answer with
+  // Content-Disposition: attachment, so Gmail saves a file instead of opening
+  // the image in a viewer the buyer cannot keep.
+  const download = `${link}?download=1`;
 
   return `<!doctype html>
 <html><body style="margin:0;background:#07070c;padding:32px;font-family:Helvetica,Arial,sans-serif;color:#f4ece1">
@@ -48,13 +61,16 @@ function ticketHtml(booking: Booking): string {
         <tr><td style="padding:8px 0;color:#9b97a8">Ticket no.</td><td style="text-align:right;font-family:monospace;color:#ffb347">${formatTicketNo(booking.ticketNo)}</td></tr>
       </table>
       <p style="margin:24px 0 0">
-        <a href="${link}?download=1" style="display:inline-block;background:#ff4d2e;color:#170705;font-size:13px;font-weight:bold;padding:13px 24px;border-radius:999px;text-decoration:none">
+        <a href="${download}" style="display:inline-block;background:#ff4d2e;color:#170705;font-size:13px;font-weight:bold;padding:13px 24px;border-radius:999px;text-decoration:none">
           Download your ticket
         </a>
       </p>
+      <p style="margin:10px 0 0;font-size:12px;color:#9b97a8">
+        Or open <a href="${download}" style="color:#ffb347">${download}</a> in your browser.
+      </p>
       <p style="margin:16px 0 0;font-size:12px;line-height:1.8;color:#9b97a8">
         The same pass is attached to this email as a PNG — tap the attachment to save it to your
-        phone. You can also open it with <a href="${link}" style="color:#ffb347">this link</a>.
+        phone, or use the download link above. It stays valid until the screening.
       </p>
       <p style="margin:12px 0 0;font-size:12px;line-height:1.8;color:#9b97a8">
         Lost it later? Go to <a href="${origin}/tickets" style="color:#ffb347">${origin}/tickets</a>
@@ -70,10 +86,39 @@ function ticketHtml(booking: Booking): string {
       </p>
     </div>
     <div style="padding:16px 26px;border-top:1px solid #22222e;font-size:10px;letter-spacing:2px;color:#6f6a7c">
-      ${ticketDesk.bank.bankName} · ${ticketDesk.bank.accountName} · ${ticketDesk.bank.accountNumber} · otakuvault.club
+      ${ticketDesk.bank.bankName} · ${ticketDesk.bank.accountName} · ${ticketDesk.bank.accountNumber} · otakuvault.dpdns.org
     </div>
   </div>
 </body></html>`;
+}
+
+/**
+ * Plain-text twin of the ticket mail. Gmail shows this when it blocks HTML,
+ * and it keeps the download URL selectable so the ticket can always be saved.
+ */
+function ticketText(booking: Booking): string {
+  const origin = publicOrigin();
+  const download = `${origin}/api/tickets/${booking.ticketId}?download=1`;
+
+  return [
+    `You are in, ${booking.name.split(" ")[0]}.`,
+    "",
+    `${doomsday.title} · private ${doomsday.screen} screening`,
+    `${doomsday.weekday} 18 Dec 2026 (doors ${doomsday.doors})`,
+    `${doomsday.venue}, ${doomsday.city}`,
+    "",
+    `Holder: ${booking.name}`,
+    `Seats: ${booking.quantity} · ${booking.seatLabel}`,
+    `Paid: ${money(booking.amount)}`,
+    `Reference: ${booking.reference}`,
+    `Ticket no.: ${formatTicketNo(booking.ticketNo)}`,
+    "",
+    `Download your ticket: ${download}`,
+    `Find it again later: ${origin}/tickets`,
+    `Lost it? Use reference ${booking.reference} and this email address.`,
+    "",
+    "Show the pass at the door — the QR is signed, so one scan admits one seat.",
+  ].join("\n");
 }
 
 /** Returns the mail provider's message id, or null when it could not be sent. */
@@ -98,6 +143,7 @@ export async function sendTicketEmail(booking: Booking): Promise<string | null> 
         bcc: process.env.TICKETS_BCC?.trim() ? [process.env.TICKETS_BCC.trim()] : undefined,
         subject: `${formatTicketNo(booking.ticketNo)} · ${doomsday.title} · ${booking.reference}`,
         html: ticketHtml(booking),
+        text: ticketText(booking),
         attachments: [
           {
             filename: ticketFilename(booking),

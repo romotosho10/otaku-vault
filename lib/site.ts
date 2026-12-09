@@ -1,3 +1,10 @@
+/**
+ * The public address of the site. Every link we send out — exec alerts, push
+ * notifications, ticket emails, page metadata — is built from this, so the
+ * domain only changes here.
+ */
+export const siteOrigin = "https://otakuvault.dpdns.org";
+
 export const site = {
   name: "Otaku Vault",
   tagline: "Anime & fandom society",

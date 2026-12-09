@@ -1,5 +1,5 @@
 import { doomsday } from "@/lib/event";
-import { site, ticketDesk } from "@/lib/site";
+import { siteOrigin, ticketDesk } from "@/lib/site";
 import { notifyExecs as pushExecs, pushConfigured, type PushResult } from "./push";
 import { formatTicketNo } from "./refs";
 import type { Booking } from "./types";
@@ -33,7 +33,7 @@ export function execInbox(): string {
 
 function headline(kind: NotifyKind, booking: Booking): string {
   if (kind === "claim") return `New transfer claim · ${booking.reference}`;
-  if (kind === "confirmed") return `Ticket issued · ${booking.reference}`;
+  if (kind === "confirmed") return `Ticket issued · ${booking.reference} · desk copy`;
   return `Claim rejected · ${booking.reference}`;
 }
 
@@ -49,12 +49,17 @@ function lines(kind: NotifyKind, booking: Booking): string[] {
     when,
   ];
 
+  // Every alert names the queue, not just the claim, so an exec who reads an old
+  // message still has the console address in front of them.
+  const queue = `${siteUrl()}/exec/queue`;
+
   if (kind === "claim") {
     return [
       `Sender name: ${booking.claim?.senderName ?? "—"}`,
       `Claimed: ${booking.claim?.claimedAt ?? new Date().toISOString()}`,
       ...common,
-      `Approve: ${siteUrl()}/exec/queue?ref=${booking.reference}`,
+      `Approve: ${queue}?ref=${booking.reference}`,
+      `Queue: ${queue}`,
     ];
   }
   if (kind === "confirmed") {
@@ -63,12 +68,14 @@ function lines(kind: NotifyKind, booking: Booking): string[] {
       `Approved by: ${booking.approvedBy ?? "—"}`,
       ...common,
       `Ticket image: ${siteUrl()}/api/tickets/${booking.ticketId}`,
+      `Queue: ${queue}`,
     ];
   }
   return [
     `Reason: ${booking.rejectionReason ?? "No transfer found."}`,
     `Rejected by: ${booking.rejectedBy ?? "—"}`,
     ...common,
+    `Queue: ${queue}`,
   ];
 }
 
@@ -84,7 +91,7 @@ function siteUrl(): string {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "") ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
-    "https://otakuvault.club";
+    siteOrigin;
   return configured.replace(/\/+$/, "");
 }
 
