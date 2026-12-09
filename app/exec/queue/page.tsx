@@ -191,6 +191,29 @@ export default function ExecQueuePage() {
     }
   };
 
+  const emailAgain = async (booking: Booking) => {
+    setBusy(booking.reference);
+    setNote(null);
+    try {
+      const response = await fetch("/api/exec/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reference: booking.reference }),
+      });
+      const result = (await response.json()) as { error?: string; sentTo?: string };
+      setNote(
+        response.ok
+          ? `${booking.reference} · ticket emailed again to ${result.sentTo ?? booking.email}.`
+          : (result.error ?? "Could not send that mail."),
+      );
+      await load();
+    } catch {
+      setNote("Could not reach the server.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const approve = async (booking: Booking) => {
     setBusy(booking.reference);
     setNote(null);
@@ -507,6 +530,23 @@ export default function ExecQueuePage() {
                   <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-emerald-300/80">
                     Approved by {booking.approvedBy} at {clock(booking.approvedAt)}
                   </p>
+                )}
+                {(booking.status === "CONFIRMED" || booking.status === "CHECKED_IN") && (
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="text-[9px] text-mist">
+                      {booking.emailId
+                        ? `Ticket emailed to ${booking.email}`
+                        : "No ticket email on record"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => emailAgain(booking)}
+                      disabled={busy === booking.reference}
+                      className="ml-auto font-mono text-[9px] uppercase tracking-[0.14em] text-ember underline disabled:opacity-50"
+                    >
+                      Email again
+                    </button>
+                  </div>
                 )}
                 {booking.rejectedBy && (
                   <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-ember/80">
