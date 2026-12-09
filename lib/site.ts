@@ -18,7 +18,7 @@ export const site = {
   email: "hello@otakuvault.club",
   adminPasscode: "otaku_vault2026",
   /** The Doomsday WhatsApp group buyers are pointed to after their ticket lands. */
-  whatsappGroup: "https://chat.whatsapp.com/Ef6QqEKMGB16dwQFimYw4l?s=cl&p=a&iam=2",
+  whatsappGroup: "https://chat.whatsapp.com/CEdhvX43WuN1PCQyeB7z3Z?s=cl&p=a&iam=2",
   /**
    * Exec allowlist. Only these addresses can sign in to the exec console and
    * the transfer confirmation queue. Everyone else is refused on the server.
@@ -59,7 +59,7 @@ export const ticketDesk = {
     accountNumber: "9035792305",
     verified: true,
   },
-  supportWhatsapp: "https://chat.whatsapp.com/Ef6QqEKMGB16dwQFimYw4l?s=cl&p=a&iam=2",
+  supportWhatsapp: "https://chat.whatsapp.com/CEdhvX43WuN1PCQyeB7z3Z?s=cl&p=a&iam=2",
   /** How long an unpaid seat is held before it returns to the seat map. */
   paymentWindow: "20 minutes",
   paymentWindowMinutes: 20,
