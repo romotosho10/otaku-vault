@@ -1,5 +1,6 @@
 import { doomsday } from "@/lib/event";
 import { siteOrigin, ticketDesk } from "@/lib/site";
+import { deliverMail, mailConfigured } from "./deliver";
 import { notifyExecs as pushExecs, pushConfigured, type PushResult } from "./push";
 import { formatTicketNo } from "./refs";
 import type { Booking } from "./types";
@@ -102,7 +103,7 @@ function plainText(kind: NotifyKind, booking: Booking): string {
 /* ------------------------------------------------------------------ email */
 
 function emailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
+  return mailConfigured();
 }
 
 function emailHtml(kind: NotifyKind, booking: Booking): string {
@@ -137,30 +138,14 @@ function emailHtml(kind: NotifyKind, booking: Booking): string {
 async function sendEmail(kind: NotifyKind, booking: Booking): Promise<boolean> {
   if (!emailConfigured()) return false;
 
-  const from = process.env.RESEND_FROM?.trim() || "Otaku Vault <tickets@otakuvault.club>";
-
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`,
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
-      body: JSON.stringify({
-        from,
-        to: [execInbox()],
-        reply_to: booking.email,
-        subject: headline(kind, booking),
-        text: plainText(kind, booking),
-        html: emailHtml(kind, booking),
-      }),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+  const id = await deliverMail({
+    to: execInbox(),
+    replyTo: booking.email,
+    subject: headline(kind, booking),
+    text: plainText(kind, booking),
+    html: emailHtml(kind, booking),
+  });
+  return Boolean(id);
 }
 
 /* --------------------------------------------------------------- WhatsApp */

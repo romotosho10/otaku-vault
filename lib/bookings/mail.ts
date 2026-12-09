@@ -1,6 +1,7 @@
 import { doomsday } from "@/lib/event";
 import { site, siteOrigin, ticketDesk } from "@/lib/site";
 import { formatTicketNo } from "./refs";
+import { deliverMail, mailConfigured } from "./deliver";
 import { renderTicketPng, ticketFilename } from "./render-ticket";
 import type { Booking } from "./types";
 
@@ -12,9 +13,7 @@ import type { Booking } from "./types";
 
 const money = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 
-export function mailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim());
-}
+export { mailChannel, mailConfigured } from "./deliver";
 
 /**
  * One origin for both halves of the mail: the configured site, else the
@@ -125,37 +124,16 @@ function ticketText(booking: Booking): string {
 export async function sendTicketEmail(booking: Booking): Promise<string | null> {
   if (!mailConfigured() || !booking.ticketId) return null;
 
-  const from = process.env.RESEND_FROM?.trim() || "Otaku Vault <tickets@otakuvault.club>";
-
   try {
     const png = Buffer.from(await renderTicketPng(booking));
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`,
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({
-        from,
-        to: [booking.email],
-        bcc: process.env.TICKETS_BCC?.trim() ? [process.env.TICKETS_BCC.trim()] : undefined,
-        subject: `${formatTicketNo(booking.ticketNo)} · ${doomsday.title} · ${booking.reference}`,
-        html: ticketHtml(booking),
-        text: ticketText(booking),
-        attachments: [
-          {
-            filename: ticketFilename(booking),
-            content: png.toString("base64"),
-          },
-        ],
-      }),
+    return await deliverMail({
+      to: booking.email,
+      bcc: process.env.TICKETS_BCC?.trim() || undefined,
+      subject: `${formatTicketNo(booking.ticketNo)} · ${doomsday.title} · ${booking.reference}`,
+      html: ticketHtml(booking),
+      text: ticketText(booking),
+      attachments: [{ filename: ticketFilename(booking), content: png }],
     });
-
-    if (!response.ok) return null;
-    const data = (await response.json().catch(() => null)) as { id?: string } | null;
-    return data?.id ?? "sent";
   } catch {
     return null;
   }
